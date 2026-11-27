@@ -32,10 +32,14 @@ export default function MenuPage() {
     const query = search.trim().toLowerCase();
     return platos.filter((plato) => {
       const matchesCat = categoria === "todas" || plato.categoria === categoria;
+      const ingredientesText = (plato.ingredientes || [])
+        .map((ing) => (ing.nombre || "").toLowerCase())
+        .join(" ");
       const matchesSearch =
         !query ||
         plato.nombre.toLowerCase().includes(query) ||
-        (plato.descripcion || "").toLowerCase().includes(query);
+        (plato.descripcion || "").toLowerCase().includes(query) ||
+        ingredientesText.includes(query);
       return matchesCat && matchesSearch;
     });
   }, [platos, categoria, search]);

@@ -86,6 +86,32 @@ export const swaggerSpec = {
           401: { description: "No autenticado" },
         },
       },
+      patch: {
+        tags: ["Auth"],
+        summary: "Actualiza nombre, contacto o contraseña del empleado autenticado",
+        security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  nombre: { type: "string" },
+                  contacto: { type: "string" },
+                  passwordActual: { type: "string" },
+                  passwordNueva: { type: "string" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Perfil actualizado" },
+          400: { description: "Contraseña actual incorrecta o datos inválidos" },
+          401: { description: "No autenticado" },
+        },
+      },
     },
     "/dashboard/resumen": {
       get: {
