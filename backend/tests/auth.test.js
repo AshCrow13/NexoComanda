@@ -77,6 +77,27 @@ describe("Autenticación, Salud y RBAC", () => {
     }
   });
 
+  it("RBAC: /api/empleado/directorio permite JefeCocina (sin emails/passwords) y rechaza Mesero", async () => {
+    const meseroToken = await ctx.loginAs("mesero@nexocomanda.cl");
+    const forbidden = await request(ctx.app)
+      .get("/api/empleado/directorio")
+      .set("Authorization", `Bearer ${meseroToken}`);
+    expect(forbidden.status).toBe(403);
+
+    const jefeToken = await ctx.loginAs("jefe@nexocomanda.cl");
+    const ok = await request(ctx.app)
+      .get("/api/empleado/directorio")
+      .set("Authorization", `Bearer ${jefeToken}`);
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.length).toBeGreaterThanOrEqual(4);
+    for (const emp of ok.body.data) {
+      expect(emp.nombre).toBeTruthy();
+      expect(emp.rol).toBeTruthy();
+      expect(emp.email).toBeUndefined();
+      expect(emp.password).toBeUndefined();
+    }
+  });
+
   it("POST /api/auth/logout limpia la cookie jwt", async () => {
     const res = await request(ctx.app).post("/api/auth/logout");
     expect(res.status).toBe(200);

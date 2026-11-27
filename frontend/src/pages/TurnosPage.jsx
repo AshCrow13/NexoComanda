@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarClock, Plus, Trash2 } from "lucide-react";
-import { createTurno, deleteTurno, getTurnos } from "../services/turno.service";
-import { getEmpleados } from "../services/empleado.service";
+import { CalendarClock, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  createTurno,
+  deleteTurno,
+  getTurnos,
+  updateTurno,
+} from "../services/turno.service";
+import { getEmpleadosDirectorio } from "../services/empleado.service";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/ToastContext";
 import PageHeader from "../components/ui/PageHeader";
@@ -9,7 +14,15 @@ import Card from "../components/ui/Card";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
+import ConfirmModal from "../components/ui/ConfirmModal";
 import Spinner from "../components/ui/Spinner";
+
+const EMPTY_FORM = {
+  fecha: new Date().toISOString().slice(0, 10),
+  horaInicio: "12:00",
+  horaFin: "20:00",
+  empleadoID: "",
+};
 
 export default function TurnosPage() {
   const { hasRole } = useAuth();
@@ -20,22 +33,18 @@ export default function TurnosPage() {
   const [fechaFiltro, setFechaFiltro] = useState("");
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState({
-    fecha: new Date().toISOString().slice(0, 10),
-    horaInicio: "12:00",
-    horaFin: "20:00",
-    empleadoID: "",
-  });
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const canManage = hasRole(["Administrador", "JefeCocina"]);
-  const isAdmin = hasRole(["Administrador"]);
 
   const loadData = useCallback(async () => {
     try {
       const turnosData = await getTurnos(fechaFiltro ? { fecha: fechaFiltro } : {});
       setTurnos(turnosData);
-      if (isAdmin) {
-        const empData = await getEmpleados();
+      if (canManage) {
+        const empData = await getEmpleadosDirectorio();
         setEmpleados(empData);
       }
     } catch (err) {
@@ -43,17 +52,43 @@ export default function TurnosPage() {
     } finally {
       setLoading(false);
     }
-  }, [fechaFiltro, isAdmin, showToast]);
+  }, [fechaFiltro, canManage, showToast]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  const handleCreate = async (e) => {
+  const openCreate = () => {
+    setEditing(null);
+    setForm({
+      ...EMPTY_FORM,
+      fecha: fechaFiltro || new Date().toISOString().slice(0, 10),
+    });
+    setModalOpen(true);
+  };
+
+  const openEdit = (turno) => {
+    setEditing(turno);
+    setForm({
+      fecha: turno.fecha,
+      horaInicio: turno.horaInicio,
+      horaFin: turno.horaFin,
+      empleadoID: String(turno.empleadoID),
+    });
+    setModalOpen(true);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    const payload = { ...form, empleadoID: Number(form.empleadoID) };
     try {
-      await createTurno({ ...form, empleadoID: Number(form.empleadoID) });
-      showToast("Turno programado correctamente");
+      if (editing) {
+        await updateTurno(editing.turnoID, payload);
+        showToast("Turno actualizado correctamente");
+      } else {
+        await createTurno(payload);
+        showToast("Turno programado correctamente");
+      }
       setModalOpen(false);
       await loadData();
     } catch (err) {
@@ -61,10 +96,12 @@ export default function TurnosPage() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await deleteTurno(id);
+      await deleteTurno(deleteTarget.turnoID);
       showToast("Turno eliminado");
+      setDeleteTarget(null);
       await loadData();
     } catch (err) {
       showToast(err.message, "error");
@@ -80,7 +117,7 @@ export default function TurnosPage() {
         subtitle="Consulta los horarios asignados por fecha y gestiona la cobertura de cocina y salón."
         action={
           canManage && (
-            <Button size="sm" onClick={() => setModalOpen(true)}>
+            <Button size="sm" onClick={openCreate}>
               <Plus className="h-4 w-4" />
               Asignar Turno
             </Button>
@@ -126,22 +163,36 @@ export default function TurnosPage() {
                 {turno.horaInicio} — {turno.horaFin}
               </span>
               {canManage && (
-                <button
-                  type="button"
-                  onClick={() => handleDelete(turno.turnoID)}
-                  className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
-                  aria-label="Eliminar turno"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="inline-flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(turno)}
+                    className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
+                    aria-label="Editar turno"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(turno)}
+                    className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                    aria-label="Eliminar turno"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               )}
             </div>
           </Card>
         ))}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Asignar Turno">
-        <form onSubmit={handleCreate} className="space-y-4">
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? "Editar Turno" : "Asignar Turno"}
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium text-stone-700">Fecha</label>
             <input
@@ -176,40 +227,36 @@ export default function TurnosPage() {
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-stone-700">Empleado</label>
-            {empleados.length > 0 ? (
-              <select
-                required
-                value={form.empleadoID}
-                onChange={(e) => setForm({ ...form, empleadoID: e.target.value })}
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
-              >
-                <option value="">Selecciona un empleado...</option>
-                {empleados.map((emp) => (
-                  <option key={emp.empleadoID} value={emp.empleadoID}>
-                    {emp.nombre} ({emp.rol})
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input
-                type="number"
-                min={1}
-                required
-                placeholder="ID de empleado"
-                value={form.empleadoID}
-                onChange={(e) => setForm({ ...form, empleadoID: e.target.value })}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
-              />
-            )}
+            <select
+              required
+              value={form.empleadoID}
+              onChange={(e) => setForm({ ...form, empleadoID: e.target.value })}
+              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
+            >
+              <option value="">Selecciona un empleado...</option>
+              {empleados.map((emp) => (
+                <option key={emp.empleadoID} value={emp.empleadoID}>
+                  {emp.nombre} ({emp.rol})
+                </option>
+              ))}
+            </select>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setModalOpen(false)}>
               Cancelar
             </Button>
-            <Button type="submit">Guardar Turno</Button>
+            <Button type="submit">{editing ? "Actualizar Turno" : "Guardar Turno"}</Button>
           </div>
         </form>
       </Modal>
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Eliminar turno"
+        message={`¿Deseas eliminar el turno de "${deleteTarget?.empleado?.nombre || "este empleado"}" (${deleteTarget?.fecha})?`}
+      />
     </div>
   );
 }

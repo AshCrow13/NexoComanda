@@ -3,6 +3,7 @@ import {
   createEmpleadoService,
   deleteEmpleadoService,
   getEmpleadoByIdService,
+  getEmpleadosDirectorioService,
   getEmpleadosService,
   updateEmpleadoService,
 } from "../services/empleado.service.js";
@@ -11,6 +12,16 @@ import {
   handleErrorServer,
   handleSuccess,
 } from "../handlers/responseHandlers.js";
+
+export async function getEmpleadosDirectorio(_req, res) {
+  try {
+    const [empleados] = await getEmpleadosDirectorioService();
+    return handleSuccess(res, 200, "Directorio de empleados obtenido", empleados);
+  } catch (error) {
+    console.error("Error en getEmpleadosDirectorio:", error);
+    return handleErrorServer(res, 500, "Error al obtener directorio de empleados");
+  }
+}
 
 export async function getEmpleados(req, res) {
   try {

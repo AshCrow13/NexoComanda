@@ -254,6 +254,14 @@ export const swaggerSpec = {
         responses: { 200: { description: "Lista de proveedores" } },
       },
     },
+    "/empleado/directorio": {
+      get: {
+        tags: ["Empleados"],
+        summary: "Directorio básico de personal para turnos (Admin / JefeCocina)",
+        security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+        responses: { 200: { description: "Lista de nombres, IDs y roles" } },
+      },
+    },
     "/empleado": {
       get: {
         tags: ["Empleados"],

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Armchair, Plus, Trash2, Users } from "lucide-react";
+import { Armchair, Pencil, Plus, Trash2, Users } from "lucide-react";
 import {
   createMesa,
   deleteMesa,
   getMesas,
+  updateMesa,
   updateMesaEstado,
 } from "../services/mesa.service";
 import { useAuth } from "../context/AuthContext";
@@ -14,6 +15,7 @@ import Card from "../components/ui/Card";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
+import ConfirmModal from "../components/ui/ConfirmModal";
 import Spinner from "../components/ui/Spinner";
 
 const TONE_MAP = {
@@ -22,6 +24,8 @@ const TONE_MAP = {
   reservada: "warning",
 };
 
+const EMPTY_FORM = { nombre: "", capacidad: 4, estado: "disponible" };
+
 export default function MesasPage() {
   const { hasRole } = useAuth();
   const { showToast } = useToast();
@@ -29,7 +33,9 @@ export default function MesasPage() {
   const [mesas, setMesas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState({ nombre: "", capacidad: 4, estado: "disponible" });
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const isAdmin = hasRole(["Administrador"]);
   const canToggleStatus = hasRole(["Administrador", "JefeCocina", "Mesero"]);
@@ -49,6 +55,22 @@ export default function MesasPage() {
     loadMesas();
   }, [loadMesas]);
 
+  const openCreate = () => {
+    setEditing(null);
+    setForm(EMPTY_FORM);
+    setModalOpen(true);
+  };
+
+  const openEdit = (mesa) => {
+    setEditing(mesa);
+    setForm({
+      nombre: mesa.nombre,
+      capacidad: mesa.capacidad,
+      estado: mesa.estado,
+    });
+    setModalOpen(true);
+  };
+
   const handleEstadoChange = async (mesaID, estado) => {
     try {
       await updateMesaEstado(mesaID, estado);
@@ -59,23 +81,30 @@ export default function MesasPage() {
     }
   };
 
-  const handleCreate = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    const payload = { ...form, capacidad: Number(form.capacidad) };
     try {
-      await createMesa({ ...form, capacidad: Number(form.capacidad) });
-      showToast("Mesa creada correctamente");
+      if (editing) {
+        await updateMesa(editing.mesaID, payload);
+        showToast("Mesa actualizada correctamente");
+      } else {
+        await createMesa(payload);
+        showToast("Mesa creada correctamente");
+      }
       setModalOpen(false);
-      setForm({ nombre: "", capacidad: 4, estado: "disponible" });
       await loadMesas();
     } catch (err) {
       showToast(err.message, "error");
     }
   };
 
-  const handleDelete = async (mesaID) => {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await deleteMesa(mesaID);
+      await deleteMesa(deleteTarget.mesaID);
       showToast("Mesa eliminada");
+      setDeleteTarget(null);
       await loadMesas();
     } catch (err) {
       showToast(err.message, "error");
@@ -91,7 +120,7 @@ export default function MesasPage() {
         subtitle="Visualiza la ocupación del salón y actualiza la disponibilidad al instante."
         action={
           isAdmin && (
-            <Button size="sm" onClick={() => setModalOpen(true)}>
+            <Button size="sm" onClick={openCreate}>
               <Plus className="h-4 w-4" />
               Nueva Mesa
             </Button>
@@ -140,14 +169,24 @@ export default function MesasPage() {
                   </button>
                 ))}
                 {isAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(mesa.mesaID)}
-                    className="ml-auto rounded-lg p-1.5 text-red-600 hover:bg-red-50"
-                    aria-label="Eliminar mesa"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="ml-auto inline-flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(mesa)}
+                      className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
+                      aria-label="Editar mesa"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(mesa)}
+                      className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                      aria-label="Eliminar mesa"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 )}
               </div>
             )}
@@ -155,8 +194,12 @@ export default function MesasPage() {
         ))}
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Nueva Mesa">
-        <form onSubmit={handleCreate} className="space-y-4">
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? "Editar Mesa" : "Nueva Mesa"}
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
             <input
@@ -184,10 +227,18 @@ export default function MesasPage() {
             <Button variant="secondary" onClick={() => setModalOpen(false)}>
               Cancelar
             </Button>
-            <Button type="submit">Crear Mesa</Button>
+            <Button type="submit">{editing ? "Actualizar Mesa" : "Crear Mesa"}</Button>
           </div>
         </form>
       </Modal>
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Eliminar mesa"
+        message={`¿Deseas eliminar "${deleteTarget?.nombre}"?`}
+      />
     </div>
   );
 }

@@ -9,6 +9,15 @@ function sanitizeEmpleado(empleado) {
   return safe;
 }
 
+export async function getEmpleadosDirectorioService() {
+  const repo = getDataSource().getRepository(EmpleadoSchema);
+  const empleados = await repo.find({
+    select: { empleadoID: true, nombre: true, rol: true },
+    order: { nombre: "ASC" },
+  });
+  return [empleados, null];
+}
+
 export async function getEmpleadosService(filters = {}) {
   const repo = getDataSource().getRepository(EmpleadoSchema);
   const where = {};

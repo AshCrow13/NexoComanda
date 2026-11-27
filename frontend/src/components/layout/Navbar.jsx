@@ -1,12 +1,12 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Flame, LogOut, Menu, User, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { ChevronDown, Flame, LogOut, Menu, User, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { BRAND } from "../../config/brand";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 
-const NAV_ITEMS = [
+const PRIMARY_ITEMS = [
   { to: "/", label: "Inicio", roles: null, end: true },
   { to: "/menu", label: "Carta", roles: null },
   {
@@ -29,6 +29,9 @@ const NAV_ITEMS = [
     label: "Mesas",
     roles: ["Administrador", "JefeCocina", "Chef", "Mesero"],
   },
+];
+
+const MANAGEMENT_ITEMS = [
   {
     to: "/gestion-menu",
     label: "Gestión Carta",
@@ -64,15 +67,46 @@ const NAV_ITEMS = [
 export default function Navbar() {
   const { user, isAuthenticated, logout, hasRole } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
+  const dropdownRef = useRef(null);
+  const location = useLocation();
   const navigate = useNavigate();
 
-  const visibleItems = NAV_ITEMS.filter(
-    (item) => !item.roles || (isAuthenticated && hasRole(item.roles))
+  const canView = (item) =>
+    !item.roles || (isAuthenticated && hasRole(item.roles));
+
+  const visiblePrimary = PRIMARY_ITEMS.filter(canView);
+  const visibleManagement = MANAGEMENT_ITEMS.filter(canView);
+  const isManagementActive = visibleManagement.some((item) =>
+    location.pathname.startsWith(item.to)
   );
+
+  useEffect(() => {
+    setManageOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!manageOpen) return undefined;
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setManageOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setManageOpen(false);
+    };
+    window.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      window.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [manageOpen]);
 
   const handleLogout = async () => {
     await logout();
     setMobileOpen(false);
+    setManageOpen(false);
     navigate("/");
   };
 
@@ -94,7 +128,7 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
-          {visibleItems.map((item) => (
+          {visiblePrimary.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -110,6 +144,47 @@ export default function Navbar() {
               {item.label}
             </NavLink>
           ))}
+
+          {visibleManagement.length > 0 && (
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setManageOpen((prev) => !prev)}
+                aria-expanded={manageOpen}
+                className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                  isManagementActive || manageOpen
+                    ? "bg-brand-50 text-brand-700"
+                    : "text-stone-600 hover:bg-stone-100 hover:text-espresso"
+                }`}
+              >
+                <span>Gestión</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${manageOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              {manageOpen && (
+                <div className="absolute right-0 mt-2 w-52 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg">
+                  {visibleManagement.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setManageOpen(false)}
+                      className={({ isActive }) =>
+                        `block rounded-lg px-3 py-2 text-sm font-medium transition ${
+                          isActive
+                            ? "bg-brand-50 text-brand-700"
+                            : "text-stone-700 hover:bg-stone-100 hover:text-espresso"
+                        }`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -148,7 +223,7 @@ export default function Navbar() {
       {mobileOpen && (
         <div className="border-t border-stone-200 bg-white px-4 py-4 lg:hidden">
           <div className="flex flex-col gap-1">
-            {visibleItems.map((item) => (
+            {visiblePrimary.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -165,6 +240,30 @@ export default function Navbar() {
                 {item.label}
               </NavLink>
             ))}
+
+            {visibleManagement.length > 0 && (
+              <>
+                <p className="mt-2 px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-stone-400">
+                  Gestión
+                </p>
+                {visibleManagement.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `rounded-lg px-3 py-2 text-sm font-medium ${
+                        isActive
+                          ? "bg-brand-50 text-brand-700"
+                          : "text-stone-700 hover:bg-stone-100"
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+              </>
+            )}
           </div>
           <div className="mt-4 border-t border-stone-100 pt-3">
             {isAuthenticated ? (

@@ -10,6 +10,7 @@ import PageHeader from "../components/ui/PageHeader";
 import Card from "../components/ui/Card";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
+import ConfirmModal from "../components/ui/ConfirmModal";
 import Spinner from "../components/ui/Spinner";
 
 const NEXT_STATUS = {
@@ -40,6 +41,7 @@ export default function PedidosPage() {
   const [notas, setNotas] = useState("");
   const [carrito, setCarrito] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const canCreate = hasRole(["Administrador", "JefeCocina", "Mesero"]);
   const canDelete = hasRole(["Administrador"]);
@@ -146,10 +148,12 @@ export default function PedidosPage() {
     }
   };
 
-  const handleDelete = async (pedidoID) => {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await deletePedido(pedidoID);
+      await deletePedido(deleteTarget.pedidoID);
       showToast("Pedido eliminado");
+      setDeleteTarget(null);
       await loadData();
     } catch (err) {
       showToast(err.message, "error");
@@ -376,7 +380,7 @@ export default function PedidosPage() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => handleDelete(pedido.pedidoID)}
+                        onClick={() => setDeleteTarget(pedido)}
                         aria-label="Eliminar pedido"
                       >
                         <Trash2 className="h-4 w-4 text-red-600" />
@@ -389,6 +393,14 @@ export default function PedidosPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Eliminar pedido"
+        message={`¿Deseas eliminar permanentemente el Pedido #${deleteTarget?.pedidoID}?`}
+      />
     </div>
   );
 }

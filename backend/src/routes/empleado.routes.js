@@ -5,6 +5,7 @@ import {
   deleteEmpleado,
   getEmpleadoById,
   getEmpleados,
+  getEmpleadosDirectorio,
   updateEmpleado,
 } from "../controllers/empleado.controller.js";
 import { authenticateJwt } from "../middlewares/authentication.middleware.js";
@@ -18,17 +19,39 @@ import { ROLES } from "../entity/Empleado.entity.js";
 
 const router = Router();
 
-router.use(authenticateJwt, requireRoles(ROLES.ADMINISTRADOR));
+router.use(authenticateJwt);
 
-router.get("/", getEmpleados);
-router.get("/:id", validate(idParamSchema, "params"), getEmpleadoById);
-router.post("/", validate(empleadoCreateValidation), createEmpleado);
+router.get(
+  "/directorio",
+  requireRoles(ROLES.ADMINISTRADOR, ROLES.JEFE_COCINA),
+  getEmpleadosDirectorio
+);
+
+router.get("/", requireRoles(ROLES.ADMINISTRADOR), getEmpleados);
+router.get(
+  "/:id",
+  requireRoles(ROLES.ADMINISTRADOR),
+  validate(idParamSchema, "params"),
+  getEmpleadoById
+);
+router.post(
+  "/",
+  requireRoles(ROLES.ADMINISTRADOR),
+  validate(empleadoCreateValidation),
+  createEmpleado
+);
 router.put(
   "/:id",
+  requireRoles(ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
   validate(empleadoUpdateValidation),
   updateEmpleado
 );
-router.delete("/:id", validate(idParamSchema, "params"), deleteEmpleado);
+router.delete(
+  "/:id",
+  requireRoles(ROLES.ADMINISTRADOR),
+  validate(idParamSchema, "params"),
+  deleteEmpleado
+);
 
 export default router;

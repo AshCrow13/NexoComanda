@@ -14,6 +14,7 @@ import Card from "../components/ui/Card";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
+import ConfirmModal from "../components/ui/ConfirmModal";
 import Spinner from "../components/ui/Spinner";
 
 const EMPTY_FORM = {
@@ -34,6 +35,7 @@ export default function InventarioPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const canManage = hasRole(["Administrador", "JefeCocina"]);
 
@@ -49,6 +51,8 @@ export default function InventarioPage() {
         setSelected((prev) =>
           prev ? invData.find((i) => i.inventarioID === prev.inventarioID) || invData[0] : invData[0]
         );
+      } else {
+        setSelected(null);
       }
     } catch (err) {
       showToast(err.message, "error");
@@ -100,10 +104,12 @@ export default function InventarioPage() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await deleteInventario(id);
+      await deleteInventario(deleteTarget.inventarioID);
       showToast("Inventario eliminado");
+      setDeleteTarget(null);
       await loadData();
     } catch (err) {
       showToast(err.message, "error");
@@ -176,7 +182,7 @@ export default function InventarioPage() {
                           variant="ghost"
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleDelete(inv.inventarioID);
+                            setDeleteTarget(inv);
                           }}
                         >
                           <Trash2 className="h-4 w-4 text-red-600" />
@@ -278,6 +284,14 @@ export default function InventarioPage() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Eliminar inventario"
+        message={`¿Deseas eliminar el inventario "${deleteTarget?.nombre}"?`}
+      />
     </div>
   );
 }

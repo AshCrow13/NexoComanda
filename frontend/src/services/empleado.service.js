@@ -1,5 +1,14 @@
 import api, { extractErrorMessage } from "./api";
 
+export async function getEmpleadosDirectorio() {
+  try {
+    const { data } = await api.get("/empleado/directorio");
+    return data.data;
+  } catch (error) {
+    throw new Error(extractErrorMessage(error, "Error al obtener directorio de empleados"));
+  }
+}
+
 export async function getEmpleados(params = {}) {
   try {
     const { data } = await api.get("/empleado", { params });
