@@ -1,0 +1,15 @@
+"use strict";
+import Joi from "joi";
+
+export const loginValidation = Joi.object({
+  email: Joi.string().email().max(120).required().messages({
+    "string.email": "El correo electrónico debe tener un formato válido.",
+    "string.empty": "El correo electrónico es obligatorio.",
+    "any.required": "El correo electrónico es obligatorio.",
+  }),
+  password: Joi.string().min(6).max(64).required().messages({
+    "string.min": "La contraseña debe tener al menos 6 caracteres.",
+    "string.empty": "La contraseña es obligatoria.",
+    "any.required": "La contraseña es obligatoria.",
+  }),
+});
