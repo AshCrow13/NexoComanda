@@ -171,16 +171,22 @@ export const swaggerSpec = {
             },
           },
         },
-        responses: { 201: { description: "Pedido creado" } },
+        responses: {
+          201: { description: "Pedido creado y stock descontado" },
+          409: { description: "Stock insuficiente de ingredientes" },
+        },
       },
     },
     "/pedido/{id}/estado": {
       patch: {
         tags: ["Pedidos"],
-        summary: "Actualiza el estado de un pedido",
+        summary: "Actualiza el estado de un pedido (repone stock si se cancela)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
         parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Estado actualizado" } },
+        responses: {
+          200: { description: "Estado actualizado" },
+          400: { description: "Transición de estado inválida" },
+        },
       },
     },
     "/mesa": {

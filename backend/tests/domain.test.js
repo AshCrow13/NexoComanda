@@ -188,4 +188,96 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
     expect(dashRes.body.data.totalMesas).toBeGreaterThanOrEqual(6);
     expect(dashRes.body.data.ingredientesBajoStock.length).toBeGreaterThanOrEqual(2);
   });
+
+  it("Descuenta stock al crear pedido, hace rollback ante stock insuficiente y repone al cancelar", async () => {
+    const ingCreate = await request(ctx.app)
+      .post("/api/ingrediente")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        nombre: "Trufa Negra Test",
+        cantidad: 5,
+        porcion: 1,
+        unidad: "porciones",
+        stockMinimo: 2,
+      });
+    expect(ingCreate.status).toBe(201);
+    const ingID = ingCreate.body.data.ingredienteID;
+
+    const platoCreate = await request(ctx.app)
+      .post("/api/plato")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        nombre: "Risotto Trufado Test",
+        descripcion: "Plato para probar control transaccional de stock",
+        categoria: "plato_principal",
+        precio: 18000,
+        disponibilidad: true,
+        ingredientes: [{ ingredienteID: ingID, cantidadNecesaria: 2 }],
+      });
+    expect(platoCreate.status).toBe(201);
+    const platoID = platoCreate.body.data.platoID;
+
+    const mesasRes = await request(ctx.app)
+      .get("/api/mesa")
+      .set("Authorization", `Bearer ${meseroToken}`);
+    const mesaID = mesasRes.body.data[0].mesaID;
+
+    // 1) Pedido válido consume 2*2 = 4 unidades (queda 1, bajo mínimo 2)
+    const orderOk = await request(ctx.app)
+      .post("/api/pedido")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ mesaID, items: [{ platoID, cantidad: 2 }] });
+    expect(orderOk.status).toBe(201);
+    expect(orderOk.body.data.alertasStockBajo).toHaveLength(1);
+    expect(orderOk.body.data.alertasStockBajo[0].cantidad).toBe(1);
+
+    const ingAfterOrder = await request(ctx.app)
+      .get(`/api/ingrediente/${ingID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(ingAfterOrder.body.data.cantidad).toBe(1);
+
+    // 2) Pedido que excede stock (requiere 2, hay 1) -> 409 y rollback
+    const orderFail = await request(ctx.app)
+      .post("/api/pedido")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ mesaID, items: [{ platoID, cantidad: 1 }] });
+    expect(orderFail.status).toBe(409);
+    expect(orderFail.body.details[0]).toContain("Trufa Negra Test");
+
+    const ingAfterRollback = await request(ctx.app)
+      .get(`/api/ingrediente/${ingID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(ingAfterRollback.body.data.cantidad).toBe(1);
+
+    // 3) Cancelar pedido activo repone las 4 unidades -> vuelve a 5
+    const cancelRes = await request(ctx.app)
+      .patch(`/api/pedido/${orderOk.body.data.pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "cancelado" });
+    expect(cancelRes.status).toBe(200);
+    expect(cancelRes.body.data.stockRepuesto).toBe(true);
+
+    const ingAfterCancel = await request(ctx.app)
+      .get(`/api/ingrediente/${ingID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(ingAfterCancel.body.data.cantidad).toBe(5);
+
+    // 4) No permite cancelar un pedido ya entregado
+    const orderDeliver = await request(ctx.app)
+      .post("/api/pedido")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ mesaID, items: [{ platoID, cantidad: 1 }] });
+    expect(orderDeliver.status).toBe(201);
+
+    await request(ctx.app)
+      .patch(`/api/pedido/${orderDeliver.body.data.pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "entregado" });
+
+    const cancelDelivered = await request(ctx.app)
+      .patch(`/api/pedido/${orderDeliver.body.data.pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "cancelado" });
+    expect(cancelDelivered.status).toBe(400);
+  });
 });

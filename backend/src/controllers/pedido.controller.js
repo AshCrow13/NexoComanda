@@ -39,7 +39,9 @@ export async function createPedido(req, res) {
       req.body,
       req.empleado.empleadoID
     );
-    if (error) return handleErrorClient(res, error.status, error.message);
+    if (error) {
+      return handleErrorClient(res, error.status, error.message, error.details || {});
+    }
     return handleSuccess(res, 201, "Pedido creado correctamente", pedido);
   } catch (error) {
     console.error("Error en createPedido:", error);
@@ -53,7 +55,9 @@ export async function updatePedidoEstado(req, res) {
       req.params.id,
       req.body.estado
     );
-    if (error) return handleErrorClient(res, error.status, error.message);
+    if (error) {
+      return handleErrorClient(res, error.status, error.message, error.details || {});
+    }
     return handleSuccess(res, 200, "Estado de pedido actualizado", pedido);
   } catch (error) {
     console.error("Error en updatePedidoEstado:", error);

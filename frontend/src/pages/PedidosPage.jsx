@@ -105,7 +105,7 @@ export default function PedidosPage() {
 
     setSubmitting(true);
     try {
-      await createPedido({
+      const created = await createPedido({
         mesaID: Number(mesaID),
         notas,
         items: carrito.map((item) => ({
@@ -113,7 +113,14 @@ export default function PedidosPage() {
           cantidad: item.cantidad,
         })),
       });
-      showToast("Comanda enviada a cocina");
+      if (created?.alertasStockBajo?.length > 0) {
+        const resumenAlertas = created.alertasStockBajo
+          .map((a) => `${a.nombre} (${a.cantidad} ${a.unidad})`)
+          .join(", ");
+        showToast(`Comanda enviada · Stock bajo: ${resumenAlertas}`);
+      } else {
+        showToast("Comanda enviada a cocina");
+      }
       setMesaID("");
       setNotas("");
       setCarrito([]);
@@ -127,8 +134,12 @@ export default function PedidosPage() {
 
   const handleAdvanceStatus = async (pedidoID, nuevoEstado) => {
     try {
-      await updatePedidoEstado(pedidoID, nuevoEstado);
-      showToast(`Pedido #${pedidoID} actualizado a ${ESTADO_PEDIDO_LABELS[nuevoEstado]}`);
+      const updated = await updatePedidoEstado(pedidoID, nuevoEstado);
+      if (updated?.stockRepuesto) {
+        showToast(`Pedido #${pedidoID} cancelado y stock repuesto en inventario`);
+      } else {
+        showToast(`Pedido #${pedidoID} actualizado a ${ESTADO_PEDIDO_LABELS[nuevoEstado]}`);
+      }
       await loadData();
     } catch (err) {
       showToast(err.message, "error");
