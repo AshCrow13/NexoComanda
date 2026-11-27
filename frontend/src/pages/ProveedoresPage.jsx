@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import {
   createProveedor,
   deleteProveedor,
@@ -23,6 +23,7 @@ export default function ProveedoresPage() {
 
   const [proveedores, setProveedores] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -91,6 +92,18 @@ export default function ProveedoresPage() {
     }
   };
 
+  const filteredProveedores = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return proveedores;
+    return proveedores.filter(
+      (prov) =>
+        prov.nombre.toLowerCase().includes(q) ||
+        (prov.contacto || "").toLowerCase().includes(q) ||
+        (prov.email || "").toLowerCase().includes(q) ||
+        (prov.direccion || "").toLowerCase().includes(q)
+    );
+  }, [proveedores, search]);
+
   if (loading) return <Spinner label="Cargando proveedores..." />;
 
   return (
@@ -108,6 +121,19 @@ export default function ProveedoresPage() {
         }
       />
 
+      <div className="mb-4 flex justify-end">
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar proveedor o contacto..."
+            className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm"
+          />
+        </div>
+      </div>
+
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -121,7 +147,17 @@ export default function ProveedoresPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {proveedores.map((prov) => (
+              {filteredProveedores.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={isAdmin ? 5 : 4}
+                    className="px-4 py-8 text-center text-sm text-stone-500"
+                  >
+                    No se encontraron proveedores que coincidan con la búsqueda.
+                  </td>
+                </tr>
+              ) : (
+                filteredProveedores.map((prov) => (
                 <tr key={prov.proveedorID} className="hover:bg-cream/60">
                   <td className="px-4 py-3 font-medium text-espresso">{prov.nombre}</td>
                   <td className="px-4 py-3 text-stone-600">{prov.contacto || "—"}</td>
@@ -144,7 +180,8 @@ export default function ProveedoresPage() {
                     </td>
                   )}
                 </tr>
-              ))}
+                ))
+              )}
             </tbody>
           </table>
         </div>

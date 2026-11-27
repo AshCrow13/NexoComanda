@@ -7,6 +7,7 @@ import {
   updateTurno,
 } from "../services/turno.service";
 import { getEmpleadosDirectorio } from "../services/empleado.service";
+import { getLocalDateString } from "../utils/date";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/ToastContext";
 import PageHeader from "../components/ui/PageHeader";
@@ -18,7 +19,7 @@ import ConfirmModal from "../components/ui/ConfirmModal";
 import Spinner from "../components/ui/Spinner";
 
 const EMPTY_FORM = {
-  fecha: new Date().toISOString().slice(0, 10),
+  fecha: getLocalDateString(),
   horaInicio: "12:00",
   horaFin: "20:00",
   empleadoID: "",
@@ -62,7 +63,7 @@ export default function TurnosPage() {
     setEditing(null);
     setForm({
       ...EMPTY_FORM,
-      fecha: fechaFiltro || new Date().toISOString().slice(0, 10),
+      fecha: fechaFiltro || getLocalDateString(),
     });
     setModalOpen(true);
   };

@@ -46,6 +46,19 @@ export async function getTurnoByIdService(id) {
   return [formatTurno(turno), null];
 }
 
+async function findOverlappingTurno(
+  repo,
+  { empleadoID, fecha, horaInicio, horaFin, excludeTurnoID = null }
+) {
+  const sameDayTurnos = await repo.find({ where: { empleadoID, fecha } });
+  return sameDayTurnos.find(
+    (t) =>
+      t.turnoID !== excludeTurnoID &&
+      horaInicio < t.horaFin &&
+      horaFin > t.horaInicio
+  );
+}
+
 export async function createTurnoService(data) {
   const ds = getDataSource();
   const empleado = await ds
@@ -57,6 +70,17 @@ export async function createTurnoService(data) {
   }
 
   const repo = ds.getRepository(TurnoSchema);
+  const conflict = await findOverlappingTurno(repo, data);
+  if (conflict) {
+    return [
+      null,
+      {
+        status: 409,
+        message: `El empleado ya tiene un turno asignado ese día (${conflict.horaInicio}–${conflict.horaFin}) que se solapa con el horario elegido.`,
+      },
+    ];
+  }
+
   const created = repo.create(data);
   const saved = await repo.save(created);
   return getTurnoByIdService(saved.turnoID);
@@ -76,6 +100,9 @@ export async function updateTurnoService(id, data) {
     return [null, { status: 400, message: "La hora de fin debe ser posterior a la hora de inicio" }];
   }
 
+  const nextEmpleadoID = data.empleadoID ?? turno.empleadoID;
+  const nextFecha = data.fecha ?? turno.fecha;
+
   if (data.empleadoID) {
     const empleado = await ds
       .getRepository(EmpleadoSchema)
@@ -83,6 +110,23 @@ export async function updateTurnoService(id, data) {
     if (!empleado) {
       return [null, { status: 404, message: "El empleado seleccionado no existe" }];
     }
+  }
+
+  const conflict = await findOverlappingTurno(repo, {
+    empleadoID: nextEmpleadoID,
+    fecha: nextFecha,
+    horaInicio: nextInicio,
+    horaFin: nextFin,
+    excludeTurnoID: id,
+  });
+  if (conflict) {
+    return [
+      null,
+      {
+        status: 409,
+        message: `El empleado ya tiene un turno asignado ese día (${conflict.horaInicio}–${conflict.horaFin}) que se solapa con el horario elegido.`,
+      },
+    ];
   }
 
   repo.merge(turno, data);

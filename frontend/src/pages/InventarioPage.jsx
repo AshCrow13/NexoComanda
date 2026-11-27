@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Boxes, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   createInventario,
@@ -7,6 +8,8 @@ import {
   updateInventario,
 } from "../services/inventario.service";
 import { getProveedores } from "../services/proveedor.service";
+import { updateIngrediente } from "../services/ingrediente.service";
+import { getLocalDateString } from "../utils/date";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/ToastContext";
 import PageHeader from "../components/ui/PageHeader";
@@ -19,7 +22,7 @@ import Spinner from "../components/ui/Spinner";
 
 const EMPTY_FORM = {
   nombre: "",
-  fecha: new Date().toISOString().slice(0, 10),
+  fecha: getLocalDateString(),
   estado: "activo",
   proveedorID: "",
 };
@@ -32,6 +35,7 @@ export default function InventarioPage() {
   const [proveedores, setProveedores] = useState([]);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [restockingId, setRestockingId] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -67,7 +71,7 @@ export default function InventarioPage() {
 
   const openCreate = () => {
     setEditing(null);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, fecha: getLocalDateString() });
     setModalOpen(true);
   };
 
@@ -113,6 +117,19 @@ export default function InventarioPage() {
       await loadData();
     } catch (err) {
       showToast(err.message, "error");
+    }
+  };
+
+  const handleQuickRestock = async (ing) => {
+    setRestockingId(ing.ingredienteID);
+    try {
+      await updateIngrediente(ing.ingredienteID, { cantidad: ing.cantidad + 5 });
+      showToast(`+5 ${ing.unidad} agregados a ${ing.nombre}`);
+      await loadData();
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      setRestockingId(null);
     }
   };
 
@@ -204,11 +221,22 @@ export default function InventarioPage() {
             {selected?.ingredientes?.length > 0 ? (
               <ul className="divide-y divide-stone-100 text-sm">
                 {selected.ingredientes.map((ing) => (
-                  <li key={ing.ingredienteID} className="flex items-center justify-between py-2.5">
+                  <li key={ing.ingredienteID} className="flex items-center justify-between gap-2 py-2.5">
                     <span className="font-medium text-espresso">{ing.nombre}</span>
-                    <Badge tone={ing.cantidad <= ing.stockMinimo ? "danger" : "neutral"}>
-                      {ing.cantidad} {ing.unidad}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge tone={ing.cantidad <= ing.stockMinimo ? "danger" : "neutral"}>
+                        {ing.cantidad} {ing.unidad}
+                      </Badge>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={restockingId === ing.ingredienteID}
+                        onClick={() => handleQuickRestock(ing)}
+                        title={`Sumar 5 ${ing.unidad}`}
+                      >
+                        +5
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -217,6 +245,12 @@ export default function InventarioPage() {
                 No hay ingredientes asignados a este inventario.
               </p>
             )}
+            <Link
+              to="/ingredientes"
+              className="mt-4 inline-block text-xs font-medium text-brand-600 hover:underline"
+            >
+              Gestionar ingredientes →
+            </Link>
           </Card>
         </div>
       </div>

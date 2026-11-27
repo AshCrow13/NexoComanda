@@ -8,6 +8,25 @@ const api = axios.create({
   },
 });
 
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url = error?.config?.url || "";
+    const isAuthProbe = url.includes("/auth/login") || url.includes("/auth/me");
+    if (status === 401 && !isAuthProbe && typeof unauthorizedHandler === "function") {
+      unauthorizedHandler();
+    }
+    return Promise.reject(error);
+  }
+);
+
 export function extractErrorMessage(error, fallback = "Ocurrió un error inesperado") {
   const resData = error?.response?.data;
   if (Array.isArray(resData?.details) && resData.details.length > 0) {

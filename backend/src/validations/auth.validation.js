@@ -13,3 +13,16 @@ export const loginValidation = Joi.object({
     "any.required": "La contraseña es obligatoria.",
   }),
 });
+
+export const updateProfileValidation = Joi.object({
+  nombre: Joi.string().trim().min(2).max(100),
+  contacto: Joi.string().trim().allow("", null).max(30),
+  passwordActual: Joi.string().min(6).max(64),
+  passwordNueva: Joi.string().min(6).max(64),
+})
+  .with("passwordNueva", "passwordActual")
+  .min(1)
+  .messages({
+    "object.min": "Debes enviar al menos un campo para actualizar.",
+    "object.with": "Debes ingresar tu contraseña actual para cambiar la contraseña.",
+  });

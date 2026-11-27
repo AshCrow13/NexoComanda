@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Flame, KeyRound, Lock, Mail, Sparkles } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/ToastContext";
@@ -9,7 +9,7 @@ import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { user, login } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -73,6 +73,20 @@ export default function LoginPage() {
               <p className="text-xs text-stone-500">{BRAND.name}</p>
             </div>
           </div>
+
+          {user && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-xs text-espresso">
+              <span>
+                Sesión activa como <strong>{user.nombre}</strong> ({user.rol})
+              </span>
+              <Link
+                to="/dashboard"
+                className="font-semibold text-brand-700 underline hover:text-brand-800"
+              >
+                Ir al Panel
+              </Link>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>

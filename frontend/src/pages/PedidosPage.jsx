@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { Minus, Plus, Search, ShoppingBag, Trash2 } from "lucide-react";
 import { createPedido, deletePedido, getPedidos, updatePedidoEstado } from "../services/pedido.service";
-import { getMesas } from "../services/mesa.service";
+import { getMesas, updateMesaEstado } from "../services/mesa.service";
 import { getPlatos } from "../services/plato.service";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/ToastContext";
@@ -36,6 +36,7 @@ export default function PedidosPage() {
   const [platos, setPlatos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [estadoFiltro, setEstadoFiltro] = useState("todos");
+  const [search, setSearch] = useState("");
 
   const [mesaID, setMesaID] = useState("");
   const [notas, setNotas] = useState("");
@@ -148,6 +149,16 @@ export default function PedidosPage() {
     }
   };
 
+  const handleReleaseMesa = async (mesaID) => {
+    try {
+      await updateMesaEstado(mesaID, "disponible");
+      showToast("Mesa liberada");
+      await loadData();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     try {
@@ -161,9 +172,23 @@ export default function PedidosPage() {
   };
 
   const pedidosFiltrados = useMemo(() => {
-    if (estadoFiltro === "todos") return pedidos;
-    return pedidos.filter((p) => p.estado === estadoFiltro);
-  }, [pedidos, estadoFiltro]);
+    const q = search.trim().toLowerCase();
+    return pedidos.filter((p) => {
+      const matchEstado = estadoFiltro === "todos" || p.estado === estadoFiltro;
+      if (!matchEstado) return false;
+      if (!q) return true;
+      const mesaNombre = (p.mesa?.nombre || "").toLowerCase();
+      const platosTexto = (p.detalles || [])
+        .map((d) => (d.platoNombre || "").toLowerCase())
+        .join(" ");
+      return (
+        `#${p.pedidoID}`.includes(q) ||
+        String(p.pedidoID).includes(q) ||
+        mesaNombre.includes(q) ||
+        platosTexto.includes(q)
+      );
+    });
+  }, [pedidos, estadoFiltro, search]);
 
   if (loading) return <Spinner label="Cargando pedidos..." />;
 
@@ -296,100 +321,129 @@ export default function PedidosPage() {
         )}
 
         <div className={canCreate ? "lg:col-span-7" : "lg:col-span-12"}>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {["todos", "pendiente", "en_preparacion", "listo", "entregado", "cancelado"].map(
-              (est) => (
-                <button
-                  key={est}
-                  type="button"
-                  onClick={() => setEstadoFiltro(est)}
-                  className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
-                    estadoFiltro === est
-                      ? "bg-espresso text-white"
-                      : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
-                  }`}
-                >
-                  {est === "todos" ? "Todos" : ESTADO_PEDIDO_LABELS[est]}
-                </button>
-              )
-            )}
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-2">
+              {["todos", "pendiente", "en_preparacion", "listo", "entregado", "cancelado"].map(
+                (est) => (
+                  <button
+                    key={est}
+                    type="button"
+                    onClick={() => setEstadoFiltro(est)}
+                    className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
+                      estadoFiltro === est
+                        ? "bg-espresso text-white"
+                        : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                    }`}
+                  >
+                    {est === "todos" ? "Todos" : ESTADO_PEDIDO_LABELS[est]}
+                  </button>
+                )
+              )}
+            </div>
+            <div className="relative w-full sm:w-56">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar #ID, mesa o plato..."
+                className="w-full rounded-lg border border-stone-300 bg-white py-1.5 pl-9 pr-3 text-sm"
+              />
+            </div>
           </div>
 
           <div className="space-y-4">
-            {pedidosFiltrados.map((pedido) => {
-              const nextEstado = NEXT_STATUS[pedido.estado];
-              return (
-                <Card key={pedido.pedidoID} className="p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-serif text-lg font-semibold text-espresso">
-                          Pedido #{pedido.pedidoID} · {pedido.mesa?.nombre || "Sin mesa"}
-                        </h3>
-                        <Badge tone={STATUS_TONE[pedido.estado] || "neutral"}>
-                          {ESTADO_PEDIDO_LABELS[pedido.estado] || pedido.estado}
-                        </Badge>
+            {pedidosFiltrados.length === 0 ? (
+              <Card className="p-8 text-center text-sm text-stone-500">
+                No hay pedidos que coincidan con el filtro seleccionado.
+              </Card>
+            ) : (
+              pedidosFiltrados.map((pedido) => {
+                const nextEstado = NEXT_STATUS[pedido.estado];
+                return (
+                  <Card key={pedido.pedidoID} className="p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-serif text-lg font-semibold text-espresso">
+                            Pedido #{pedido.pedidoID} · {pedido.mesa?.nombre || "Sin mesa"}
+                          </h3>
+                          <Badge tone={STATUS_TONE[pedido.estado] || "neutral"}>
+                            {ESTADO_PEDIDO_LABELS[pedido.estado] || pedido.estado}
+                          </Badge>
+                        </div>
+                        <p className="mt-1 text-xs text-stone-500">
+                          Atendido por {pedido.empleado?.nombre || "Staff"}
+                        </p>
                       </div>
-                      <p className="mt-1 text-xs text-stone-500">
-                        Atendido por {pedido.empleado?.nombre || "Staff"}
-                      </p>
+                      <div className="text-right">
+                        <p className="text-lg font-bold text-brand-700">
+                          {formatCLP(pedido.total)}
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-lg font-bold text-brand-700">
-                        {formatCLP(pedido.total)}
+
+                    <ul className="mt-3 space-y-1 text-sm text-stone-700">
+                      {(pedido.detalles || []).map((det) => (
+                        <li key={det.detalleID} className="flex justify-between">
+                          <span>
+                            {det.cantidad}x {det.platoNombre}
+                          </span>
+                          <span className="text-stone-500">{formatCLP(det.subtotal)}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {pedido.notas && (
+                      <p className="mt-3 rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+                        Nota: {pedido.notas}
                       </p>
+                    )}
+
+                    <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                      {nextEstado && (
+                        <Button
+                          size="sm"
+                          onClick={() => handleAdvanceStatus(pedido.pedidoID, nextEstado)}
+                        >
+                          Pasar a {ESTADO_PEDIDO_LABELS[nextEstado]}
+                        </Button>
+                      )}
+                      {["pendiente", "en_preparacion", "listo"].includes(pedido.estado) && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => handleAdvanceStatus(pedido.pedidoID, "cancelado")}
+                        >
+                          Cancelar
+                        </Button>
+                      )}
+                      {canCreate &&
+                        ["entregado", "cancelado"].includes(pedido.estado) &&
+                        pedido.mesa?.estado === "ocupada" && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => handleReleaseMesa(pedido.mesaID)}
+                          >
+                            Liberar mesa
+                          </Button>
+                        )}
+                      {canDelete && ["entregado", "cancelado"].includes(pedido.estado) && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setDeleteTarget(pedido)}
+                          aria-label="Eliminar pedido"
+                        >
+                          <Trash2 className="h-4 w-4 text-red-600" />
+                        </Button>
+                      )}
                     </div>
-                  </div>
-
-                  <ul className="mt-3 space-y-1 text-sm text-stone-700">
-                    {(pedido.detalles || []).map((det) => (
-                      <li key={det.detalleID} className="flex justify-between">
-                        <span>
-                          {det.cantidad}x {det.platoNombre}
-                        </span>
-                        <span className="text-stone-500">{formatCLP(det.subtotal)}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {pedido.notas && (
-                    <p className="mt-3 rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
-                      Nota: {pedido.notas}
-                    </p>
-                  )}
-
-                  <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-                    {nextEstado && (
-                      <Button
-                        size="sm"
-                        onClick={() => handleAdvanceStatus(pedido.pedidoID, nextEstado)}
-                      >
-                        Pasar a {ESTADO_PEDIDO_LABELS[nextEstado]}
-                      </Button>
-                    )}
-                    {["pendiente", "en_preparacion"].includes(pedido.estado) && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => handleAdvanceStatus(pedido.pedidoID, "cancelado")}
-                      >
-                        Cancelar
-                      </Button>
-                    )}
-                    {canDelete && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setDeleteTarget(pedido)}
-                        aria-label="Eliminar pedido"
-                      >
-                        <Trash2 className="h-4 w-4 text-red-600" />
-                      </Button>
-                    )}
-                  </div>
-                </Card>
-              );
-            })}
+                  </Card>
+                );
+              })
+            )}
           </div>
         </div>
       </div>

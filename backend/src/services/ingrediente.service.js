@@ -1,7 +1,9 @@
 "use strict";
+import { IsNull } from "typeorm";
 import { getDataSource } from "../config/configDb.js";
 import IngredienteSchema from "../entity/Ingrediente.entity.js";
 import InventarioSchema from "../entity/Inventario.entity.js";
+import IngredientePlatoSchema from "../entity/ingredientes_plato.entity.js";
 
 function formatIngrediente(ing) {
   return {
@@ -65,7 +67,7 @@ export async function createIngredienteService(data) {
 
   const existing = await repo.findOneBy({
     nombre: data.nombre,
-    inventarioID: data.inventarioID ?? null,
+    inventarioID: data.inventarioID ? data.inventarioID : IsNull(),
   });
   if (existing) {
     return [
@@ -103,7 +105,7 @@ export async function updateIngredienteService(id, data) {
 
   const duplicate = await repo.findOneBy({
     nombre: nextNombre,
-    inventarioID: nextInventarioID ?? null,
+    inventarioID: nextInventarioID ? nextInventarioID : IsNull(),
   });
   if (duplicate && duplicate.ingredienteID !== id) {
     return [
@@ -118,11 +120,30 @@ export async function updateIngredienteService(id, data) {
 }
 
 export async function deleteIngredienteService(id) {
-  const repo = getDataSource().getRepository(IngredienteSchema);
+  const ds = getDataSource();
+  const repo = ds.getRepository(IngredienteSchema);
   const ingrediente = await repo.findOneBy({ ingredienteID: id });
   if (!ingrediente) {
     return [null, { status: 404, message: "Ingrediente no encontrado" }];
   }
+
+  const usages = await ds.getRepository(IngredientePlatoSchema).find({
+    where: { ingredienteID: id },
+    relations: { plato: true },
+  });
+  if (usages.length > 0) {
+    const nombresPlatos = usages
+      .map((u) => u.plato?.nombre || `Plato #${u.platoID}`)
+      .join(", ");
+    return [
+      null,
+      {
+        status: 409,
+        message: `No se puede eliminar "${ingrediente.nombre}" porque se usa en ${usages.length} plato(s): ${nombresPlatos}. Retíralo primero de sus recetas.`,
+      },
+    ];
+  }
+
   await repo.remove(ingrediente);
   return [{ ingredienteID: id }, null];
 }

@@ -1,5 +1,6 @@
 "use strict";
 import { getDataSource } from "../config/configDb.js";
+import { getLocalDateString } from "../helpers/date.helper.js";
 import PedidoSchema, { ESTADOS_PEDIDO } from "../entity/Pedido.entity.js";
 import MesaSchema from "../entity/Mesa.entity.js";
 import IngredienteSchema from "../entity/Ingrediente.entity.js";
@@ -17,7 +18,7 @@ function escapeCsvCell(value) {
 
 export async function getDashboardResumenService() {
   const ds = getDataSource();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateString();
 
   const [pedidos, mesas, ingredientes, platos, turnosHoy] = await Promise.all([
     ds.getRepository(PedidoSchema).find({

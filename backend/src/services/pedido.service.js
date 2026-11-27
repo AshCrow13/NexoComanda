@@ -302,6 +302,15 @@ export async function deletePedidoService(id) {
   if (!pedido) {
     return [null, { status: 404, message: "Pedido no encontrado" }];
   }
+  if (["pendiente", "en_preparacion", "listo"].includes(pedido.estado)) {
+    return [
+      null,
+      {
+        status: 400,
+        message: "No se puede eliminar un pedido activo. Cancélalo primero para reponer el stock.",
+      },
+    ];
+  }
   await repo.remove(pedido);
   return [{ pedidoID: id }, null];
 }

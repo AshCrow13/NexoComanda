@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import {
   createPlato,
   deletePlato,
@@ -31,6 +31,8 @@ export default function GestionMenuPage() {
   const [platos, setPlatos] = useState([]);
   const [ingredientes, setIngredientes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -136,6 +138,22 @@ export default function GestionMenuPage() {
     }
   };
 
+  const filteredPlatos = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return platos.filter((plato) => {
+      if (categoriaFiltro !== "todas" && plato.categoria !== categoriaFiltro) {
+        return false;
+      }
+      if (!q) return true;
+      const ingText = (plato.ingredientes || []).map((i) => i.nombre.toLowerCase()).join(" ");
+      return (
+        plato.nombre.toLowerCase().includes(q) ||
+        (plato.descripcion || "").toLowerCase().includes(q) ||
+        ingText.includes(q)
+      );
+    });
+  }, [platos, search, categoriaFiltro]);
+
   if (loading) return <Spinner label="Cargando gestión de carta..." />;
 
   return (
@@ -151,6 +169,46 @@ export default function GestionMenuPage() {
         }
       />
 
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setCategoriaFiltro("todas")}
+            className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
+              categoriaFiltro === "todas"
+                ? "bg-espresso text-white"
+                : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+            }`}
+          >
+            Todas
+          </button>
+          {Object.entries(CATEGORIA_LABELS).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setCategoriaFiltro(key)}
+              className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
+                categoriaFiltro === key
+                  ? "bg-espresso text-white"
+                  : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar plato o ingrediente..."
+            className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm"
+          />
+        </div>
+      </div>
+
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -165,7 +223,14 @@ export default function GestionMenuPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {platos.map((plato) => (
+              {filteredPlatos.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-stone-500">
+                    No se encontraron platos con ese criterio.
+                  </td>
+                </tr>
+              ) : (
+                filteredPlatos.map((plato) => (
                 <tr key={plato.platoID} className="hover:bg-cream/60">
                   <td className="px-4 py-3">
                     <p className="font-medium text-espresso">{plato.nombre}</p>
@@ -210,7 +275,8 @@ export default function GestionMenuPage() {
                     </div>
                   </td>
                 </tr>
-              ))}
+                ))
+              )}
             </tbody>
           </table>
         </div>

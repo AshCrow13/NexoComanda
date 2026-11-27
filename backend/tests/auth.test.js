@@ -103,4 +103,41 @@ describe("Autenticación, Salud y RBAC", () => {
     expect(res.status).toBe(200);
     expect(res.headers["set-cookie"]?.[0]).toContain("jwt=;");
   });
+
+  it("PATCH /api/auth/me actualiza perfil propio y valida contraseña actual al cambiar clave", async () => {
+    const meseroToken = await ctx.loginAs("mesero@nexocomanda.cl");
+
+    const updateContact = await request(ctx.app)
+      .patch("/api/auth/me")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ contacto: "+56 9 1111 2222" });
+
+    expect(updateContact.status).toBe(200);
+    expect(updateContact.body.data.user.contacto).toBe("+56 9 1111 2222");
+    expect(updateContact.body.data.user.password).toBeUndefined();
+
+    const badPass = await request(ctx.app)
+      .patch("/api/auth/me")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ passwordActual: "Incorrecta1!", passwordNueva: "NuevaClave1!" });
+    expect(badPass.status).toBe(400);
+
+    const okPass = await request(ctx.app)
+      .patch("/api/auth/me")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ passwordActual: "Demo1234!", passwordNueva: "NuevaClave1!" });
+    expect(okPass.status).toBe(200);
+
+    const loginNew = await request(ctx.app)
+      .post("/api/auth/login")
+      .send({ email: "mesero@nexocomanda.cl", password: "NuevaClave1!" });
+    expect(loginNew.status).toBe(200);
+
+    // Restaurar contraseña demo
+    const restore = await request(ctx.app)
+      .patch("/api/auth/me")
+      .set("Authorization", `Bearer ${loginNew.body.data.token}`)
+      .send({ passwordActual: "NuevaClave1!", passwordNueva: "Demo1234!" });
+    expect(restore.status).toBe(200);
+  });
 });

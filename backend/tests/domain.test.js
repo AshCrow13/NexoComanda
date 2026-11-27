@@ -296,4 +296,181 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       .send({ estado: "cancelado" });
     expect(cancelDelivered.status).toBe(400);
   });
+
+  it("Protege borrado de pedidos activos, permite cancelar en listo, bloquea borrado de ingrediente en receta y detecta duplicados sin inventario", async () => {
+    // 1) Duplicado con inventarioID null devuelve 409
+    const ingBase = await request(ctx.app)
+      .post("/api/ingrediente")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        nombre: "Azafrán Test",
+        cantidad: 6,
+        porcion: 1,
+        unidad: "gramos",
+        stockMinimo: 2,
+        inventarioID: null,
+      });
+    expect(ingBase.status).toBe(201);
+    const ingID = ingBase.body.data.ingredienteID;
+
+    const ingDup = await request(ctx.app)
+      .post("/api/ingrediente")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        nombre: "Azafrán Test",
+        cantidad: 3,
+        porcion: 1,
+        unidad: "gramos",
+        stockMinimo: 1,
+        inventarioID: null,
+      });
+    expect(ingDup.status).toBe(409);
+
+    // 2) Crear plato con receta usando ese ingrediente -> impide borrar el ingrediente (409)
+    const platoRes = await request(ctx.app)
+      .post("/api/plato")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        nombre: "Paella Azafrán Test",
+        descripcion: "Plato de prueba de integridad",
+        categoria: "plato_principal",
+        precio: 16000,
+        disponibilidad: true,
+        ingredientes: [{ ingredienteID: ingID, cantidadNecesaria: 2 }],
+      });
+    expect(platoRes.status).toBe(201);
+    const platoID = platoRes.body.data.platoID;
+
+    const delUsedIng = await request(ctx.app)
+      .delete(`/api/ingrediente/${ingID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(delUsedIng.status).toBe(409);
+    expect(delUsedIng.body.message).toContain("Paella Azafrán Test");
+
+    // 3) Crear pedido -> pasar a listo -> bloquear DELETE activo (400) -> cancelar en listo (repone) -> DELETE (200)
+    const mesasRes = await request(ctx.app)
+      .get("/api/mesa")
+      .set("Authorization", `Bearer ${meseroToken}`);
+    const mesaID = mesasRes.body.data[0].mesaID;
+
+    const orderRes = await request(ctx.app)
+      .post("/api/pedido")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ mesaID, items: [{ platoID, cantidad: 1 }] });
+    expect(orderRes.status).toBe(201);
+    const pedidoID = orderRes.body.data.pedidoID;
+
+    const toReady = await request(ctx.app)
+      .patch(`/api/pedido/${pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "listo" });
+    expect(toReady.status).toBe(200);
+
+    const delActive = await request(ctx.app)
+      .delete(`/api/pedido/${pedidoID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(delActive.status).toBe(400);
+
+    const cancelReady = await request(ctx.app)
+      .patch(`/api/pedido/${pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "cancelado" });
+    expect(cancelReady.status).toBe(200);
+    expect(cancelReady.body.data.stockRepuesto).toBe(true);
+
+    const ingRestored = await request(ctx.app)
+      .get(`/api/ingrediente/${ingID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(ingRestored.body.data.cantidad).toBe(6);
+
+    const delCancelled = await request(ctx.app)
+      .delete(`/api/pedido/${pedidoID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(delCancelled.status).toBe(200);
+
+    // 4) Quitar ingrediente del plato y verificar que ahora sí se puede eliminar
+    const delPlato = await request(ctx.app)
+      .delete(`/api/plato/${platoID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(delPlato.status).toBe(200);
+
+    const delFreeIng = await request(ctx.app)
+      .delete(`/api/ingrediente/${ingID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(delFreeIng.status).toBe(200);
+  });
+
+  it("Bloquea borrado de mesa con pedido activo (409) y solapamiento de turnos (409)", async () => {
+    // 1) Crear mesa temporal y pedido activo -> impide borrar mesa -> cancelar pedido -> permite borrar mesa
+    const mesaRes = await request(ctx.app)
+      .post("/api/mesa")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ nombre: "Mesa Protegida Test", capacidad: 4, estado: "disponible" });
+    expect(mesaRes.status).toBe(201);
+    const mesaID = mesaRes.body.data.mesaID;
+
+    const platosRes = await request(ctx.app).get("/api/plato");
+    const platoSinRestriccion = platosRes.body.data.find((p) => p.disponibilidad);
+
+    const pedRes = await request(ctx.app)
+      .post("/api/pedido")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ mesaID, items: [{ platoID: platoSinRestriccion.platoID, cantidad: 1 }] });
+    expect(pedRes.status).toBe(201);
+    const pedidoID = pedRes.body.data.pedidoID;
+
+    const delMesaBlocked = await request(ctx.app)
+      .delete(`/api/mesa/${mesaID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(delMesaBlocked.status).toBe(409);
+
+    await request(ctx.app)
+      .patch(`/api/pedido/${pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "cancelado" });
+
+    const delMesaOk = await request(ctx.app)
+      .delete(`/api/mesa/${mesaID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(delMesaOk.status).toBe(200);
+
+    // 2) Turno solapado -> 409; turno contiguo -> 201
+    const empRes = await request(ctx.app)
+      .get("/api/empleado")
+      .set("Authorization", `Bearer ${adminToken}`);
+    const empleadoID = empRes.body.data[0].empleadoID;
+
+    const turno1 = await request(ctx.app)
+      .post("/api/turno")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        fecha: "2026-12-15",
+        horaInicio: "09:00",
+        horaFin: "17:00",
+        empleadoID,
+      });
+    expect(turno1.status).toBe(201);
+
+    const turnoOverlap = await request(ctx.app)
+      .post("/api/turno")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        fecha: "2026-12-15",
+        horaInicio: "14:00",
+        horaFin: "20:00",
+        empleadoID,
+      });
+    expect(turnoOverlap.status).toBe(409);
+
+    const turnoContiguo = await request(ctx.app)
+      .post("/api/turno")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        fecha: "2026-12-15",
+        horaInicio: "17:00",
+        horaFin: "22:00",
+        empleadoID,
+      });
+    expect(turnoContiguo.status).toBe(201);
+  });
 });

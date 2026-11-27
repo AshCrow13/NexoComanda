@@ -2,6 +2,7 @@
 import { getDataSource } from "./configDb.js";
 import { BRAND } from "./brand.js";
 import { encryptPassword } from "../helpers/bcrypt.helper.js";
+import { getLocalDateString } from "../helpers/date.helper.js";
 import EmpleadoSchema, { ROLES } from "../entity/Empleado.entity.js";
 import MesaSchema from "../entity/Mesa.entity.js";
 import ProveedorSchema from "../entity/Proveedor.entity.js";
@@ -22,7 +23,7 @@ export async function seedDatabase(dataSource = getDataSource()) {
   const existingCount = await empleadoRepo.count();
   if (existingCount > 0) return;
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateString();
   const demoPasswordHash = await encryptPassword("Demo1234!");
 
   const [admin, jefe, chef, mesero] = await empleadoRepo.save([

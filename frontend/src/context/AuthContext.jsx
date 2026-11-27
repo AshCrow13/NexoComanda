@@ -1,5 +1,7 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { getMeRequest, loginRequest, logoutRequest } from "../services/auth.service";
+import { getMeRequest, loginRequest, logoutRequest, updateMeRequest } from "../services/auth.service";
+import { setUnauthorizedHandler } from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -30,6 +32,13 @@ export function AuthProvider({ children }) {
     checkSession();
   }, [checkSession]);
 
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null);
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
   const login = async (credentials) => {
     const data = await loginRequest(credentials);
     setUser(data.user);
@@ -42,6 +51,12 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
     }
+  };
+
+  const updateProfile = async (payload) => {
+    const updatedUser = await updateMeRequest(payload);
+    setUser(updatedUser);
+    return updatedUser;
   };
 
   const hasRole = useCallback(
@@ -61,6 +76,7 @@ export function AuthProvider({ children }) {
         loading,
         login,
         logout,
+        updateProfile,
         hasRole,
         refreshSession: checkSession,
       }}

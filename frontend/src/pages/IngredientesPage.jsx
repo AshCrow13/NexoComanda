@@ -31,6 +31,7 @@ export default function IngredientesPage() {
   const [inventarios, setInventarios] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [onlyLowStock, setOnlyLowStock] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -54,8 +55,11 @@ export default function IngredientesPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return ingredientes.filter((ing) => ing.nombre.toLowerCase().includes(q));
-  }, [ingredientes, search]);
+    return ingredientes.filter((ing) => {
+      if (onlyLowStock && !ing.bajoStock) return false;
+      return ing.nombre.toLowerCase().includes(q);
+    });
+  }, [ingredientes, search, onlyLowStock]);
 
   const openCreate = () => {
     setEditing(null);
@@ -129,7 +133,19 @@ export default function IngredientesPage() {
         }
       />
 
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
+        <button
+          type="button"
+          onClick={() => setOnlyLowStock((prev) => !prev)}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition ${
+            onlyLowStock
+              ? "border-red-300 bg-red-50 text-red-700"
+              : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
+          }`}
+        >
+          <AlertTriangle className="h-3.5 w-3.5" />
+          Solo stock bajo
+        </button>
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <input
@@ -211,7 +227,7 @@ export default function IngredientesPage() {
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
             />
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium text-stone-700">Cantidad</label>
               <input
@@ -220,6 +236,17 @@ export default function IngredientesPage() {
                 required
                 value={form.cantidad}
                 onChange={(e) => setForm({ ...form, cantidad: e.target.value })}
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium text-stone-700">Porción</label>
+              <input
+                type="number"
+                min={1}
+                required
+                value={form.porcion}
+                onChange={(e) => setForm({ ...form, porcion: e.target.value })}
                 className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"
               />
             </div>

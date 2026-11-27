@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Armchair, Pencil, Plus, Trash2, Users } from "lucide-react";
 import {
   createMesa,
@@ -32,6 +32,7 @@ export default function MesasPage() {
 
   const [mesas, setMesas] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [estadoFiltro, setEstadoFiltro] = useState("todas");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -111,6 +112,11 @@ export default function MesasPage() {
     }
   };
 
+  const filteredMesas = useMemo(() => {
+    if (estadoFiltro === "todas") return mesas;
+    return mesas.filter((mesa) => mesa.estado === estadoFiltro);
+  }, [mesas, estadoFiltro]);
+
   if (loading) return <Spinner label="Cargando mesas..." />;
 
   return (
@@ -128,8 +134,29 @@ export default function MesasPage() {
         }
       />
 
+      <div className="mb-5 flex flex-wrap gap-2">
+        {["todas", "disponible", "ocupada", "reservada"].map((est) => {
+          const count =
+            est === "todas" ? mesas.length : mesas.filter((m) => m.estado === est).length;
+          return (
+            <button
+              key={est}
+              type="button"
+              onClick={() => setEstadoFiltro(est)}
+              className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
+                estadoFiltro === est
+                  ? "bg-espresso text-white"
+                  : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+              }`}
+            >
+              {est === "todas" ? "Todas" : ESTADO_MESA_LABELS[est]} ({count})
+            </button>
+          );
+        })}
+      </div>
+
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {mesas.map((mesa) => (
+        {filteredMesas.map((mesa) => (
           <Card key={mesa.mesaID} className="p-5">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
