@@ -10,8 +10,9 @@ Aplicación full-stack para la operación diaria de un restaurante: combina una 
 
 - **Carta pública (`/menu`)**: filtrado por categoría (`entrada`, `plato_principal`, `ensalada`, `postre`, `bebida`), búsqueda en tiempo real, disponibilidad e ingredientes.
 - **Autenticación JWT y RBAC (`/login`)**: emisión de JWT (`HS256`) en cookie `HttpOnly` y cabecera `Authorization: Bearer`, además de **acceso demo en 1 clic** para probar los 4 roles del sistema.
-- **Panel Operativo (`/dashboard`)**: métricas en tiempo real (pedidos activos, ocupación de mesas, ventas acumuladas, alertas de stock bajo y turnos del día).
-- **Pedidos Multi-Plato (`/pedidos`)**: constructor de comandas con múltiples platos y cantidades, cálculo de subtotales y total en el servidor dentro de una transacción, y flujo de estados (`pendiente` → `en_preparacion` → `listo` → `entregado` / `cancelado`).
+- **Panel Operativo (`/dashboard`)**: métricas en tiempo real (pedidos activos, ocupación de mesas, ventas por categoría, top 5 platos más pedidos, alertas de stock bajo, turnos del día y exportación CSV).
+- **Pantalla de Cocina / KDS (`/cocina`)**: tablero Kanban FIFO para cocina con tiempos transcurridos, urgencia visual, actualización automática y modo oscuro.
+- **Pedidos Multi-Plato (`/pedidos`)**: constructor de comandas con cálculo en servidor, **descuento automático de stock de ingredientes** según receta (y reposición al cancelar), y flujo de estados (`pendiente` → `en_preparacion` → `listo` → `entregado` / `cancelado`).
 - **Control de Salón (`/mesas`)**: tablero visual de mesas con capacidad y cambio rápido de estado (`disponible`, `ocupada`, `reservada`).
 - **Recetas & Carta (`/gestion-menu`)**: CRUD de platos y asociación atómica de ingredientes y cantidades necesarias.
 - **Inventario, Ingredientes y Proveedores**: control de bodegas, stock mínimo con alertas automáticas y directorio de proveedores.
@@ -127,6 +128,19 @@ Con el backend encendido, visita:
 
 - **Swagger UI:** `http://localhost:3000/api/docs`
 - **Especificación JSON:** `http://localhost:3000/api/docs.json`
+
+---
+
+## Migraciones de Base de Datos (TypeORM)
+
+El esquema de base de datos está versionado con migraciones formales (`backend/src/migrations/`, `synchronize: false`):
+
+```bash
+cd backend
+npm run migration:show    # Ver estado de migraciones pendientes
+npm run migration:run     # Aplicar migraciones pendientes
+npm run migration:revert  # Revertir la última migración
+```
 
 ---
 

@@ -90,9 +90,21 @@ export const swaggerSpec = {
     "/dashboard/resumen": {
       get: {
         tags: ["Dashboard"],
-        summary: "Resumen de KPIs operativos (pedidos, mesas, stock bajo, turnos)",
+        summary: "Resumen de KPIs operativos, ventas por categoría y top platos",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
         responses: { 200: { description: "Métricas operativas" } },
+      },
+    },
+    "/dashboard/export/pedidos": {
+      get: {
+        tags: ["Dashboard"],
+        summary: "Exporta el historial de pedidos en formato CSV (Admin / JefeCocina)",
+        security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+        parameters: [{ name: "estado", in: "query", schema: { type: "string" } }],
+        responses: {
+          200: { description: "Archivo CSV UTF-8" },
+          403: { description: "Acceso denegado" },
+        },
       },
     },
     "/plato": {

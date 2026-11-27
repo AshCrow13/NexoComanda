@@ -187,6 +187,22 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
     expect(dashRes.status).toBe(200);
     expect(dashRes.body.data.totalMesas).toBeGreaterThanOrEqual(6);
     expect(dashRes.body.data.ingredientesBajoStock.length).toBeGreaterThanOrEqual(2);
+    expect(Array.isArray(dashRes.body.data.ventasPorCategoria)).toBe(true);
+    expect(Array.isArray(dashRes.body.data.topPlatos)).toBe(true);
+    expect(dashRes.body.data.topPlatos.length).toBeGreaterThan(0);
+    expect(dashRes.body.data.ticketPromedio).toBeGreaterThan(0);
+
+    const exportForbidden = await request(ctx.app)
+      .get("/api/dashboard/export/pedidos")
+      .set("Authorization", `Bearer ${meseroToken}`);
+    expect(exportForbidden.status).toBe(403);
+
+    const exportOk = await request(ctx.app)
+      .get("/api/dashboard/export/pedidos")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(exportOk.status).toBe(200);
+    expect(exportOk.headers["content-type"]).toContain("text/csv");
+    expect(exportOk.text).toContain("PedidoID,Fecha,Mesa,Empleado,Estado,Platos,Total,Notas");
   });
 
   it("Descuenta stock al crear pedido, hace rollback ante stock insuficiente y repone al cancelar", async () => {

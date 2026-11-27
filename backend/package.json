@@ -12,7 +12,10 @@
     "lint:fix": "eslint src tests --fix",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "migration:run": "node src/config/runMigrations.js up",
+    "migration:revert": "node src/config/runMigrations.js down",
+    "migration:show": "node src/config/runMigrations.js status"
   },
   "author": "NexoComanda",
   "license": "MIT",

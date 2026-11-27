@@ -11,6 +11,7 @@ import {
   SQLJS_PATH,
 } from "./configEnv.js";
 import entities from "../entity/index.js";
+import migrations from "../migrations/index.js";
 
 /**
  * Construye una instancia DataSource de TypeORM compatible con PostgreSQL o sql.js.
@@ -27,7 +28,10 @@ export function createDataSource(overrides = {}) {
       location,
       autoSave: Boolean(location),
       entities,
-      synchronize: true,
+      migrations,
+      migrationsTableName: "typeorm_migrations",
+      synchronize: overrides.synchronize ?? false,
+      migrationsRun: overrides.migrationsRun ?? true,
       logging: false,
       ...overrides,
     });
@@ -41,7 +45,10 @@ export function createDataSource(overrides = {}) {
     password: overrides.password || DB_PASSWORD,
     database: overrides.database || DB_NAME,
     entities,
-    synchronize: overrides.synchronize ?? NODE_ENV !== "production",
+    migrations,
+    migrationsTableName: "typeorm_migrations",
+    synchronize: overrides.synchronize ?? false,
+    migrationsRun: overrides.migrationsRun ?? true,
     logging: false,
     ...overrides,
   });

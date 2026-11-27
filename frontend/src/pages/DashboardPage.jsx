@@ -6,21 +6,26 @@ import {
   CalendarClock,
   ClipboardList,
   DollarSign,
+  Download,
   UtensilsCrossed,
 } from "lucide-react";
-import { getDashboardResumen } from "../services/dashboard.service";
+import { exportPedidosCsv, getDashboardResumen } from "../services/dashboard.service";
 import { ESTADO_PEDIDO_LABELS, formatCLP } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../components/ui/ToastContext";
 import PageHeader from "../components/ui/PageHeader";
 import Card from "../components/ui/Card";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import Spinner from "../components/ui/Spinner";
+import SalesCharts from "../components/dashboard/SalesCharts";
 
 export default function DashboardPage() {
   const { user, hasRole } = useAuth();
+  const { showToast } = useToast();
   const [resumen, setResumen] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -29,6 +34,18 @@ export default function DashboardPage() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
+
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      await exportPedidosCsv();
+      showToast("Reporte CSV descargado");
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   if (loading) return <Spinner label="Cargando métricas operativas..." />;
   if (error) {
@@ -46,6 +63,17 @@ export default function DashboardPage() {
         subtitle={`Resumen operativo en tiempo real · Rol: ${user?.rol}`}
         action={
           <div className="flex flex-wrap gap-2">
+            {hasRole(["Administrador", "JefeCocina"]) && (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={exporting}
+                onClick={handleExportCsv}
+              >
+                <Download className="h-4 w-4" />
+                {exporting ? "Exportando..." : "Exportar CSV"}
+              </Button>
+            )}
             {hasRole(["Administrador", "JefeCocina", "Chef"]) && (
               <Link to="/cocina">
                 <Button size="sm" variant="secondary">
@@ -104,9 +132,16 @@ export default function DashboardPage() {
           <p className="mt-2 text-3xl font-bold text-espresso">
             {formatCLP(resumen.ventasTotales)}
           </p>
-          <p className="mt-1 text-xs text-stone-500">Pedidos no cancelados</p>
+          <p className="mt-1 text-xs text-stone-500">
+            Ticket promedio: {formatCLP(resumen.ticketPromedio || 0)}
+          </p>
         </Card>
       </div>
+
+      <SalesCharts
+        ventasPorCategoria={resumen.ventasPorCategoria}
+        topPlatos={resumen.topPlatos}
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-6">
