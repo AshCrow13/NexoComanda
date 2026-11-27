@@ -8,6 +8,7 @@ import MenuPage from "./pages/MenuPage";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import PedidosPage from "./pages/PedidosPage";
+import CocinaPage from "./pages/CocinaPage";
 import MesasPage from "./pages/MesasPage";
 import GestionMenuPage from "./pages/GestionMenuPage";
 import IngredientesPage from "./pages/IngredientesPage";
@@ -42,6 +43,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={ALL_STAFF}>
             <PedidosPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "cocina",
+        element: (
+          <ProtectedRoute allowedRoles={["Administrador", "JefeCocina", "Chef"]}>
+            <CocinaPage />
           </ProtectedRoute>
         ),
       },

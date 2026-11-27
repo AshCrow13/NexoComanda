@@ -20,6 +20,11 @@ const NAV_ITEMS = [
     roles: ["Administrador", "JefeCocina", "Chef", "Mesero"],
   },
   {
+    to: "/cocina",
+    label: "Cocina (KDS)",
+    roles: ["Administrador", "JefeCocina", "Chef"],
+  },
+  {
     to: "/mesas",
     label: "Mesas",
     roles: ["Administrador", "JefeCocina", "Chef", "Mesero"],

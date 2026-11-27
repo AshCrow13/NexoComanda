@@ -45,9 +45,18 @@ export default function DashboardPage() {
         title={`Hola, ${user?.nombre}`}
         subtitle={`Resumen operativo en tiempo real · Rol: ${user?.rol}`}
         action={
-          <Link to="/pedidos">
-            <Button size="sm">Ir a Pedidos</Button>
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {hasRole(["Administrador", "JefeCocina", "Chef"]) && (
+              <Link to="/cocina">
+                <Button size="sm" variant="secondary">
+                  Abrir Cocina (KDS)
+                </Button>
+              </Link>
+            )}
+            <Link to="/pedidos">
+              <Button size="sm">Ir a Pedidos</Button>
+            </Link>
+          </div>
         }
       />
 
