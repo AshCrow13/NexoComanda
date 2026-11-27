@@ -1,0 +1,154 @@
+# NexoComanda — Sistema de Gestión Integral para Restaurantes y Cocina
+
+Aplicación full-stack para la operación diaria de un restaurante: combina una **carta pública interactiva** con un **panel operativo protegido por roles (RBAC)** para administrar mesas, comandas multi-plato, recetas de platos, stock de ingredientes con alertas de reposición, bodegas, proveedores, turnos y equipo.
+
+> Este proyecto nació como un trabajo universitario de Ingeniería de Software y fue **refactorizado integralmente** para entorno productivo y portafolio: saneamiento de seguridad y datos, modelo relacional normalizado, API REST estandarizada con documentación OpenAPI/Swagger, interfaz unificada en Tailwind CSS, pruebas automatizadas, Docker Compose y CI con GitHub Actions.
+
+---
+
+## Funcionalidades principales
+
+- **Carta pública (`/menu`)**: filtrado por categoría (`entrada`, `plato_principal`, `ensalada`, `postre`, `bebida`), búsqueda en tiempo real, disponibilidad e ingredientes.
+- **Autenticación JWT y RBAC (`/login`)**: emisión de JWT (`HS256`) en cookie `HttpOnly` y cabecera `Authorization: Bearer`, además de **acceso demo en 1 clic** para probar los 4 roles del sistema.
+- **Panel Operativo (`/dashboard`)**: métricas en tiempo real (pedidos activos, ocupación de mesas, ventas acumuladas, alertas de stock bajo y turnos del día).
+- **Pedidos Multi-Plato (`/pedidos`)**: constructor de comandas con múltiples platos y cantidades, cálculo de subtotales y total en el servidor dentro de una transacción, y flujo de estados (`pendiente` → `en_preparacion` → `listo` → `entregado` / `cancelado`).
+- **Control de Salón (`/mesas`)**: tablero visual de mesas con capacidad y cambio rápido de estado (`disponible`, `ocupada`, `reservada`).
+- **Recetas & Carta (`/gestion-menu`)**: CRUD de platos y asociación atómica de ingredientes y cantidades necesarias.
+- **Inventario, Ingredientes y Proveedores**: control de bodegas, stock mínimo con alertas automáticas y directorio de proveedores.
+- **Turnos y Equipo (`/turnos`, `/empleados`)**: planificación horaria y administración de personal.
+
+---
+
+## Stack Tecnológico
+
+| Capa | Tecnologías |
+| :--- | :--- |
+| **Frontend** | React 18, Vite 5, React Router 6, Tailwind CSS 3, Axios, Lucide React |
+| **Backend** | Node.js (ESM), Express 4, TypeORM 0.3, Joi, Jose (JWT), Bcryptjs, Helmet, Rate Limit |
+| **Base de datos** | PostgreSQL 16 (producción / Docker) · `sql.js` (tests de integración y modo demo sin BD externa) |
+| **Documentación API** | OpenAPI 3.0 + Swagger UI (`/api/docs`) |
+| **Testing & Calidad** | Vitest, Supertest, React Testing Library, ESLint, Prettier, GitHub Actions CI |
+| **Contenedores** | Docker, Docker Compose, Nginx (reverse proxy `/api` + SPA) |
+
+---
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    FE["Frontend (React + Vite + Tailwind)"] -->|"/api/* (Cookie HttpOnly / Bearer JWT)"| API["Express API (Helmet + CORS + RateLimit)"]
+    API --> AUTH["JWT + RBAC (requireRoles)"]
+    AUTH --> VAL["Joi Validation Middleware"]
+    VAL --> CTRL["Controllers -> Services"]
+    CTRL --> ORM["TypeORM Repositories"]
+    ORM --> DB[("PostgreSQL / sql.js")]
+```
+
+---
+
+## Matriz de Roles (RBAC)
+
+| Módulo | Público | Mesero | Chef | JefeCocina | Administrador |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Carta pública (`GET /api/plato`) | Sí | Sí | Sí | Sí | Sí |
+| Dashboard (`GET /api/dashboard/resumen`) | — | Sí | Sí | Sí | Sí |
+| Mesas (`GET` / cambiar estado / CRUD) | — | Ver + Estado | Ver | Ver + Estado | Total |
+| Pedidos (`GET` / crear / cambiar estado / eliminar) | — | Crear + Estado | Ver + Estado | Crear + Estado | Total |
+| Gestión de Platos (`POST/PUT/DELETE /api/plato`) | — | — | — | Sí | Sí |
+| Ingredientes (`/api/ingrediente`) | — | — | Sí | Sí | Sí |
+| Inventario (`/api/inventario`) | — | — | Lectura | Sí | Sí |
+| Proveedores (`/api/proveedor`) | — | — | — | Lectura | Total |
+| Turnos (`/api/turno`) | — | Lectura | Lectura | Total | Total |
+| Equipo (`/api/empleado`) | — | — | — | — | Total |
+
+---
+
+## Cuentas Demo Precargadas
+
+Al iniciar la aplicación por primera vez se ejecuta un *seed* idempotente con datos de ejemplo. Contraseña común para todas las cuentas demo: **`Demo1234!`**
+
+| Rol | Nombre | Correo |
+| :--- | :--- | :--- |
+| `Administrador` | Camila Rojas | `admin@nexocomanda.cl` |
+| `JefeCocina` | Martín Vera | `jefe@nexocomanda.cl` |
+| `Chef` | Sofía Paredes | `chef@nexocomanda.cl` |
+| `Mesero` | Lucas Morales | `mesero@nexocomanda.cl` |
+
+---
+
+## Ejecución Rápida
+
+### Opción 1: Docker Compose (recomendado, 1 comando)
+
+Levanta **PostgreSQL 16 + Backend + Frontend (Nginx)** automáticamente:
+
+```bash
+docker compose up --build
+```
+
+- Frontend: `http://localhost:8080`
+- Backend API: `http://localhost:3000/api`
+- Swagger UI: `http://localhost:3000/api/docs`
+
+### Opción 2: Modo Demo Instantáneo en Local (sin instalar PostgreSQL)
+
+Ideal para probar el sistema localmente solo con Node.js (usa `sql.js` en memoria con el seed completo):
+
+```bash
+# Terminal 1: Backend en modo demo
+cd backend
+npm install
+npm run dev:demo
+
+# Terminal 2: Frontend
+cd frontend
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173` en tu navegador.
+
+### Opción 3: Local con PostgreSQL propio
+
+1. Copia los archivos de ejemplo:
+   - `backend/.env.example` → `backend/.env` (configura `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `ACCESS_TOKEN_SECRET`).
+   - `frontend/.env.example` → `frontend/.env`.
+2. Inicia ambos servicios:
+   ```bash
+   cd backend && npm install && npm run dev
+   cd frontend && npm install && npm run dev
+   ```
+
+---
+
+## Documentación OpenAPI / Swagger
+
+Con el backend encendido, visita:
+
+- **Swagger UI:** `http://localhost:3000/api/docs`
+- **Especificación JSON:** `http://localhost:3000/api/docs.json`
+
+---
+
+## Pruebas Automatizadas y Linting
+
+```bash
+# Backend (Vitest + Supertest contra BD en memoria)
+cd backend
+npm run lint
+npm test
+
+# Frontend (Vitest + React Testing Library + Build)
+cd frontend
+npm run lint
+npm test
+npm run build
+```
+
+---
+
+## Despliegue en la Nube (Opcional)
+
+- **Base de datos:** [Neon](https://neon.tech) o [Supabase](https://supabase.com) (PostgreSQL gestionado).
+- **Backend:** [Render](https://render.com) o [Railway](https://railway.app) apuntando a `backend/` (`npm start`), definiendo `NODE_ENV=production`, `CORS_ORIGIN`, `ACCESS_TOKEN_SECRET` y las variables `DB_*`.
+- **Frontend:** [Vercel](https://vercel.com) apuntando a `frontend/` (`npm run build`, salida `dist/`), definiendo `VITE_API_URL=https://tu-backend.onrender.com/api`.
