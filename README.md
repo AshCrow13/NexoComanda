@@ -158,11 +158,3 @@ npm run lint
 npm test
 npm run build
 ```
-
----
-
-## Despliegue en la Nube (Opcional)
-
-- **Base de datos:** [Neon](https://neon.tech) o [Supabase](https://supabase.com) (PostgreSQL gestionado).
-- **Backend:** [Render](https://render.com) o [Railway](https://railway.app) apuntando a `backend/` (`npm start`), definiendo `NODE_ENV=production`, `CORS_ORIGIN`, `ACCESS_TOKEN_SECRET` y las variables `DB_*`.
-- **Frontend:** [Vercel](https://vercel.com) apuntando a `frontend/` (`npm run build`, salida `dist/`), definiendo `VITE_API_URL=https://tu-backend.onrender.com/api`.
