@@ -2,6 +2,7 @@
 import { getDataSource } from "../config/configDb.js";
 import InventarioSchema from "../entity/Inventario.entity.js";
 import ProveedorSchema from "../entity/Proveedor.entity.js";
+import EmpleadoSchema from "../entity/Empleado.entity.js";
 
 function formatInventario(inv) {
   return {
@@ -61,6 +62,15 @@ export async function createInventarioService(data, currentEmpleadoID) {
     }
   }
 
+  if (data.empleadoID) {
+    const emp = await ds
+      .getRepository(EmpleadoSchema)
+      .findOneBy({ empleadoID: data.empleadoID });
+    if (!emp) {
+      return [null, { status: 400, message: "El empleado especificado no existe" }];
+    }
+  }
+
   const created = repo.create({
     ...data,
     empleadoID: data.empleadoID ?? currentEmpleadoID ?? null,
@@ -83,6 +93,15 @@ export async function updateInventarioService(id, data) {
       .findOneBy({ proveedorID: data.proveedorID });
     if (!prov) {
       return [null, { status: 400, message: "El proveedor especificado no existe" }];
+    }
+  }
+
+  if (data.empleadoID) {
+    const emp = await ds
+      .getRepository(EmpleadoSchema)
+      .findOneBy({ empleadoID: data.empleadoID });
+    if (!emp) {
+      return [null, { status: 400, message: "El empleado especificado no existe" }];
     }
   }
 

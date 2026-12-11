@@ -24,11 +24,11 @@ Aplicación full-stack para la operación diaria de un restaurante: combina una 
 
 | Capa | Tecnologías |
 | :--- | :--- |
-| **Frontend** | React 18, Vite 5, React Router 6, Tailwind CSS 3, Axios, Lucide React |
-| **Backend** | Node.js (ESM), Express 4, TypeORM 0.3, Joi, Jose (JWT), Bcryptjs, Helmet, Rate Limit |
+| **Frontend** | React 18, Vite 6, React Router 7, Tailwind CSS 3, Axios, Lucide React |
+| **Backend** | Node.js (ESM), Express 4, TypeORM 1, Joi, Jose (JWT), Bcryptjs, Helmet, Rate Limit |
 | **Base de datos** | PostgreSQL 16 (producción / Docker) · `sql.js` (tests de integración y modo demo sin BD externa) |
 | **Documentación API** | OpenAPI 3.0 + Swagger UI (`/api/docs`) |
-| **Testing & Calidad** | Vitest, Supertest, React Testing Library, ESLint, Prettier, GitHub Actions CI |
+| **Testing & Calidad** | Vitest 5, Supertest, React Testing Library, ESLint, Prettier, GitHub Actions CI |
 | **Contenedores** | Docker, Docker Compose, Nginx (reverse proxy `/api` + SPA) |
 
 ---

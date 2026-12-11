@@ -13,6 +13,7 @@ import { idParamSchema, validate } from "../middlewares/validate.middleware.js";
 import {
   pedidoCreateValidation,
   pedidoEstadoValidation,
+  pedidoQueryValidation,
 } from "../validations/pedido.validation.js";
 import { ROLES } from "../entity/Empleado.entity.js";
 
@@ -20,7 +21,7 @@ const router = Router();
 
 router.use(authenticateJwt);
 
-router.get("/", getPedidos);
+router.get("/", validate(pedidoQueryValidation, "query"), getPedidos);
 router.get("/:id", validate(idParamSchema, "params"), getPedidoById);
 router.post(
   "/",

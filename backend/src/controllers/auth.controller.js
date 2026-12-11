@@ -1,6 +1,6 @@
 "use strict";
 import { loginService, updateMeService } from "../services/auth.service.js";
-import { NODE_ENV } from "../config/configEnv.js";
+import { COOKIE_SECURE } from "../config/configEnv.js";
 import {
   handleErrorClient,
   handleErrorServer,
@@ -9,7 +9,7 @@ import {
 
 const cookieOptions = {
   httpOnly: true,
-  secure: NODE_ENV === "production",
+  secure: COOKIE_SECURE,
   sameSite: "lax",
   maxAge: 3 * 24 * 60 * 60 * 1000,
   path: "/",
@@ -37,7 +37,7 @@ export async function logout(_req, res) {
   try {
     res.clearCookie("jwt", {
       httpOnly: true,
-      secure: NODE_ENV === "production",
+      secure: COOKIE_SECURE,
       sameSite: "lax",
       path: "/",
     });

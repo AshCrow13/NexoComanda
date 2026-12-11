@@ -12,6 +12,7 @@ import { requireRoles } from "../middlewares/authorization.middleware.js";
 import { idParamSchema, validate } from "../middlewares/validate.middleware.js";
 import {
   ingredienteCreateValidation,
+  ingredienteQueryValidation,
   ingredienteUpdateValidation,
 } from "../validations/ingrediente.validation.js";
 import { ROLES } from "../entity/Empleado.entity.js";
@@ -23,7 +24,7 @@ router.use(
   requireRoles(ROLES.CHEF, ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR)
 );
 
-router.get("/", getIngredientes);
+router.get("/", validate(ingredienteQueryValidation, "query"), getIngredientes);
 router.get("/:id", validate(idParamSchema, "params"), getIngredienteById);
 router.post("/", validate(ingredienteCreateValidation), createIngrediente);
 router.put(

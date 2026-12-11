@@ -26,3 +26,11 @@ export const pedidoEstadoValidation = Joi.object({
     .valid(...ESTADOS_PEDIDO)
     .required(),
 });
+
+export const pedidoQueryValidation = Joi.object({
+  estado: Joi.string()
+    .valid(...ESTADOS_PEDIDO)
+    .optional(),
+  limit: Joi.number().integer().min(1).max(200).optional(),
+  offset: Joi.number().integer().min(0).optional(),
+});

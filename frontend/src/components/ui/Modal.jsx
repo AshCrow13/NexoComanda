@@ -1,14 +1,63 @@
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export default function Modal({ isOpen, onClose, title, children, maxWidth = "max-w-lg" }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   useEffect(() => {
     if (!isOpen) return undefined;
+
+    previousFocusRef.current = document.activeElement;
+    const dialogEl = dialogRef.current;
+
+    if (dialogEl) {
+      const firstFocusable = dialogEl.querySelector(FOCUSABLE_SELECTOR);
+      if (firstFocusable instanceof HTMLElement) {
+        firstFocusable.focus();
+      } else {
+        dialogEl.focus();
+      }
+    }
+
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+
+      if (e.key === "Tab" && dialogEl) {
+        const focusables = Array.from(dialogEl.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+          (el) => el instanceof HTMLElement && el.offsetParent !== null
+        );
+        if (focusables.length === 0) {
+          e.preventDefault();
+          dialogEl.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previousFocusRef.current instanceof HTMLElement) {
+        previousFocusRef.current.focus();
+      }
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -18,15 +67,17 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
       className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/50 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl`}
+        ref={dialogRef}
+        tabIndex={-1}
+        className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl focus:outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
-          <h2 id="modal-title" className="font-serif text-xl font-semibold text-espresso">
+          <h2 id={titleId} className="font-serif text-xl font-semibold text-espresso">
             {title}
           </h2>
           <button

@@ -20,6 +20,7 @@ export function createApp() {
   const app = express();
 
   app.disable("x-powered-by");
+  app.set("trust proxy", 1);
   app.use(
     helmet({
       contentSecurityPolicy: false,
@@ -48,6 +49,16 @@ export function createApp() {
   }
 
   if (NODE_ENV !== "test") {
+    const loginLimiter = rateLimit({
+      windowMs: 15 * 60 * 1000,
+      max: 20,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: {
+        status: "Client error",
+        message: "Demasiados intentos de inicio de sesión, intenta nuevamente en unos minutos.",
+      },
+    });
     const authLimiter = rateLimit({
       windowMs: 15 * 60 * 1000,
       max: 100,
@@ -58,6 +69,7 @@ export function createApp() {
         message: "Demasiados intentos, intenta nuevamente en unos minutos.",
       },
     });
+    app.use("/api/auth/login", loginLimiter);
     app.use("/api/auth", authLimiter);
   }
 

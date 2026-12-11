@@ -32,3 +32,8 @@ export const turnoUpdateValidation = Joi.object({
   horaFin: Joi.string().pattern(timeRegex).optional(),
   empleadoID: Joi.number().integer().positive().optional(),
 }).min(1);
+
+export const turnoQueryValidation = Joi.object({
+  fecha: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  empleadoID: Joi.number().integer().positive().optional(),
+});

@@ -1,6 +1,6 @@
 {
   "name": "nexocomanda-backend",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "API REST para gestión integral de restaurante y cocina (NexoComanda)",
   "type": "module",
   "main": "src/index.js",
@@ -30,13 +30,11 @@
     "joi": "^17.13.3",
     "jose": "^6.0.10",
     "morgan": "^1.10.0",
-    "nodemailer": "^6.9.14",
     "pg": "^8.12.0",
     "reflect-metadata": "^0.2.2",
     "sql.js": "^1.12.0",
-    "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",
-    "typeorm": "^0.3.20"
+    "typeorm": "^1.1.4"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",
@@ -46,6 +44,6 @@
     "nodemon": "^3.1.7",
     "prettier": "^3.3.3",
     "supertest": "^7.0.0",
-    "vitest": "^2.1.8"
+    "vitest": "^5.1.2"
   }
 }

@@ -278,13 +278,27 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       .set("Authorization", `Bearer ${adminToken}`);
     expect(ingAfterCancel.body.data.cantidad).toBe(5);
 
-    // 4) No permite cancelar un pedido ya entregado
+    // 4) No permite cancelar o retroceder un pedido entregado ni saltar pendiente -> entregado
     const orderDeliver = await request(ctx.app)
       .post("/api/pedido")
       .set("Authorization", `Bearer ${meseroToken}`)
       .send({ mesaID, items: [{ platoID, cantidad: 1 }] });
     expect(orderDeliver.status).toBe(201);
 
+    const invalidJump = await request(ctx.app)
+      .patch(`/api/pedido/${orderDeliver.body.data.pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "entregado" });
+    expect(invalidJump.status).toBe(400);
+
+    await request(ctx.app)
+      .patch(`/api/pedido/${orderDeliver.body.data.pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "en_preparacion" });
+    await request(ctx.app)
+      .patch(`/api/pedido/${orderDeliver.body.data.pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "listo" });
     await request(ctx.app)
       .patch(`/api/pedido/${orderDeliver.body.data.pedidoID}/estado`)
       .set("Authorization", `Bearer ${meseroToken}`)
@@ -295,6 +309,12 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       .set("Authorization", `Bearer ${meseroToken}`)
       .send({ estado: "cancelado" });
     expect(cancelDelivered.status).toBe(400);
+
+    const revertDelivered = await request(ctx.app)
+      .patch(`/api/pedido/${orderDeliver.body.data.pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "pendiente" });
+    expect(revertDelivered.status).toBe(400);
   });
 
   it("Protege borrado de pedidos activos, permite cancelar en listo, bloquea borrado de ingrediente en receta y detecta duplicados sin inventario", async () => {
@@ -359,6 +379,12 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       .send({ mesaID, items: [{ platoID, cantidad: 1 }] });
     expect(orderRes.status).toBe(201);
     const pedidoID = orderRes.body.data.pedidoID;
+
+    const toPrep = await request(ctx.app)
+      .patch(`/api/pedido/${pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "en_preparacion" });
+    expect(toPrep.status).toBe(200);
 
     const toReady = await request(ctx.app)
       .patch(`/api/pedido/${pedidoID}/estado`)
@@ -472,5 +498,84 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
         empleadoID,
       });
     expect(turnoContiguo.status).toBe(201);
+  });
+
+  it("Valida query params, empleadoID inexistente en inventario y evita doble reposición al cancelar dos veces", async () => {
+    const badIngQuery = await request(ctx.app)
+      .get("/api/ingrediente?inventarioID=abc")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(badIngQuery.status).toBe(400);
+
+    const badTurnoQuery = await request(ctx.app)
+      .get("/api/turno?empleadoID=abc")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(badTurnoQuery.status).toBe(400);
+
+    const badInvEmp = await request(ctx.app)
+      .post("/api/inventario")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        nombre: "Bodega Inválida",
+        fecha: "2026-12-15",
+        empleadoID: 999999,
+      });
+    expect(badInvEmp.status).toBe(400);
+
+    const ingRes = await request(ctx.app)
+      .post("/api/ingrediente")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        nombre: "Caviar Doble Cancel Test",
+        cantidad: 10,
+        porcion: 1,
+        unidad: "porciones",
+        stockMinimo: 2,
+      });
+    expect(ingRes.status).toBe(201);
+    const ingID = ingRes.body.data.ingredienteID;
+
+    const platoRes = await request(ctx.app)
+      .post("/api/plato")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({
+        nombre: "Bocado Caviar Test",
+        descripcion: "Prueba doble cancelación",
+        categoria: "entrada",
+        precio: 15000,
+        disponibilidad: true,
+        ingredientes: [{ ingredienteID: ingID, cantidadNecesaria: 3 }],
+      });
+    expect(platoRes.status).toBe(201);
+    const platoID = platoRes.body.data.platoID;
+
+    const mesasRes = await request(ctx.app)
+      .get("/api/mesa")
+      .set("Authorization", `Bearer ${meseroToken}`);
+    const mesaID = mesasRes.body.data[0].mesaID;
+
+    const pedRes = await request(ctx.app)
+      .post("/api/pedido")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ mesaID, items: [{ platoID, cantidad: 1 }] });
+    expect(pedRes.status).toBe(201);
+    const pedidoID = pedRes.body.data.pedidoID;
+
+    const cancel1 = await request(ctx.app)
+      .patch(`/api/pedido/${pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "cancelado" });
+    expect(cancel1.status).toBe(200);
+    expect(cancel1.body.data.stockRepuesto).toBe(true);
+
+    const cancel2 = await request(ctx.app)
+      .patch(`/api/pedido/${pedidoID}/estado`)
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ estado: "cancelado" });
+    expect(cancel2.status).toBe(400);
+
+    const ingAfter = await request(ctx.app)
+      .get(`/api/ingrediente/${ingID}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(ingAfter.body.data.cantidad).toBe(10);
   });
 });

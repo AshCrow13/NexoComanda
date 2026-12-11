@@ -16,7 +16,7 @@ export const loginValidation = Joi.object({
 
 export const updateProfileValidation = Joi.object({
   nombre: Joi.string().trim().min(2).max(100),
-  contacto: Joi.string().trim().allow("", null).max(30),
+  contacto: Joi.string().trim().allow("", null).max(100),
   passwordActual: Joi.string().min(6).max(64),
   passwordNueva: Joi.string().min(6).max(64),
 })

@@ -12,6 +12,10 @@ dotenv.config({ path: envFilePath });
 export const NODE_ENV = process.env.NODE_ENV || "development";
 export const PORT = Number(process.env.PORT) || 3000;
 export const CORS_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:5173";
+export const COOKIE_SECURE =
+  process.env.COOKIE_SECURE !== undefined
+    ? process.env.COOKIE_SECURE === "true"
+    : NODE_ENV === "production";
 
 export const DB_TYPE = process.env.DB_TYPE || "postgres";
 export const DB_HOST = process.env.DB_HOST || "localhost";
@@ -33,9 +37,3 @@ if (!jwtSecret) {
 }
 
 export const ACCESS_TOKEN_SECRET = jwtSecret;
-
-export const emailConfig = {
-  service: process.env.EMAIL_SERVICE || "gmail",
-  user: process.env.EMAIL_USER || "",
-  pass: process.env.EMAIL_PASS || "",
-};

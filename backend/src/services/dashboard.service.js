@@ -2,6 +2,7 @@
 import { getDataSource } from "../config/configDb.js";
 import { getLocalDateString } from "../helpers/date.helper.js";
 import PedidoSchema, { ESTADOS_PEDIDO } from "../entity/Pedido.entity.js";
+import PedidoDetalleSchema from "../entity/PedidoDetalle.entity.js";
 import MesaSchema from "../entity/Mesa.entity.js";
 import IngredienteSchema from "../entity/Ingrediente.entity.js";
 import PlatoSchema from "../entity/Plato.entity.js";
@@ -20,93 +21,157 @@ export async function getDashboardResumenService() {
   const ds = getDataSource();
   const today = getLocalDateString();
 
-  const [pedidos, mesas, ingredientes, platos, turnosHoy] = await Promise.all([
-    ds.getRepository(PedidoSchema).find({
-      relations: { detalles: { plato: true } },
-    }),
-    ds.getRepository(MesaSchema).find(),
-    ds.getRepository(IngredienteSchema).find({ relations: { inventario: true } }),
-    ds.getRepository(PlatoSchema).find(),
+  const [
+    pedidoStats,
+    catStats,
+    topPlatosRaw,
+    mesaStats,
+    platoStats,
+    ingredientesBajoStockEntities,
+    turnosHoy,
+  ] = await Promise.all([
+    ds
+      .getRepository(PedidoSchema)
+      .createQueryBuilder("p")
+      .select("p.estado", "estado")
+      .addSelect("COUNT(p.pedidoID)", "count")
+      .addSelect("COALESCE(SUM(p.total), 0)", "sumTotal")
+      .groupBy("p.estado")
+      .getRawMany(),
+    ds
+      .getRepository(PedidoDetalleSchema)
+      .createQueryBuilder("det")
+      .innerJoin("det.pedido", "p")
+      .leftJoin("det.plato", "plato")
+      .where("p.estado != :cancelado", { cancelado: "cancelado" })
+      .select("COALESCE(plato.categoria, 'otros')", "categoria")
+      .addSelect("COALESCE(SUM(det.subtotal), 0)", "total")
+      .addSelect("COALESCE(SUM(det.cantidad), 0)", "unidades")
+      .groupBy("plato.categoria")
+      .orderBy("total", "DESC")
+      .getRawMany(),
+    ds
+      .getRepository(PedidoDetalleSchema)
+      .createQueryBuilder("det")
+      .innerJoin("det.pedido", "p")
+      .leftJoin("det.plato", "plato")
+      .where("p.estado != :cancelado", { cancelado: "cancelado" })
+      .select("det.platoID", "platoID")
+      .addSelect("plato.nombre", "nombre")
+      .addSelect("COALESCE(plato.categoria, 'otros')", "categoria")
+      .addSelect("COALESCE(SUM(det.cantidad), 0)", "unidades")
+      .addSelect("COALESCE(SUM(det.subtotal), 0)", "total")
+      .groupBy("det.platoID")
+      .addGroupBy("plato.nombre")
+      .addGroupBy("plato.categoria")
+      .orderBy("unidades", "DESC")
+      .addOrderBy("total", "DESC")
+      .limit(5)
+      .getRawMany(),
+    ds
+      .getRepository(MesaSchema)
+      .createQueryBuilder("m")
+      .select("m.estado", "estado")
+      .addSelect("COUNT(m.mesaID)", "count")
+      .groupBy("m.estado")
+      .getRawMany(),
+    ds
+      .getRepository(PlatoSchema)
+      .createQueryBuilder("pl")
+      .select("pl.disponibilidad", "disponibilidad")
+      .addSelect("COUNT(pl.platoID)", "count")
+      .groupBy("pl.disponibilidad")
+      .getRawMany(),
+    ds
+      .getRepository(IngredienteSchema)
+      .createQueryBuilder("ing")
+      .leftJoinAndSelect("ing.inventario", "inv")
+      .where("ing.cantidad <= ing.stockMinimo")
+      .orderBy("ing.cantidad", "ASC")
+      .getMany(),
     ds.getRepository(TurnoSchema).find({ where: { fecha: today }, relations: { empleado: true } }),
   ]);
 
   const pedidosPorEstado = Object.fromEntries(ESTADOS_PEDIDO.map((e) => [e, 0]));
-  const categoriaMap = new Map();
-  const platoMap = new Map();
-
+  let totalPedidos = 0;
   let ventasTotales = 0;
   let pedidosValidos = 0;
 
-  for (const pedido of pedidos) {
-    pedidosPorEstado[pedido.estado] = (pedidosPorEstado[pedido.estado] || 0) + 1;
-    if (pedido.estado !== "cancelado") {
-      ventasTotales += Number(pedido.total || 0);
-      pedidosValidos += 1;
-
-      for (const det of pedido.detalles || []) {
-        const categoria = det.plato?.categoria || "otros";
-        const platoNombre = det.plato?.nombre || `Plato #${det.platoID}`;
-        const unidades = Number(det.cantidad || 0);
-        const subtotal = Number(det.subtotal || 0);
-
-        const catEntry = categoriaMap.get(categoria) || { categoria, total: 0, unidades: 0 };
-        catEntry.total = Number((catEntry.total + subtotal).toFixed(2));
-        catEntry.unidades += unidades;
-        categoriaMap.set(categoria, catEntry);
-
-        const platoEntry = platoMap.get(det.platoID) || {
-          platoID: det.platoID,
-          nombre: platoNombre,
-          categoria,
-          unidades: 0,
-          total: 0,
-        };
-        platoEntry.unidades += unidades;
-        platoEntry.total = Number((platoEntry.total + subtotal).toFixed(2));
-        platoMap.set(det.platoID, platoEntry);
-      }
+  for (const row of pedidoStats) {
+    const count = Number(row.count || 0);
+    const sumTotal = Number(row.sumTotal || 0);
+    pedidosPorEstado[row.estado] = count;
+    totalPedidos += count;
+    if (row.estado !== "cancelado") {
+      ventasTotales += sumTotal;
+      pedidosValidos += count;
     }
   }
 
-  const ventasPorCategoria = Array.from(categoriaMap.values()).sort(
-    (a, b) => b.total - a.total
-  );
+  const pedidosActivos =
+    (pedidosPorEstado.pendiente || 0) +
+    (pedidosPorEstado.en_preparacion || 0) +
+    (pedidosPorEstado.listo || 0);
 
-  const topPlatos = Array.from(platoMap.values())
-    .sort((a, b) => b.unidades - a.unidades || b.total - a.total)
-    .slice(0, 5);
+  const ventasPorCategoria = catStats.map((row) => ({
+    categoria: row.categoria || "otros",
+    total: Number(Number(row.total || 0).toFixed(2)),
+    unidades: Number(row.unidades || 0),
+  }));
+
+  const topPlatos = topPlatosRaw.map((row) => ({
+    platoID: Number(row.platoID),
+    nombre: row.nombre || `Plato #${row.platoID}`,
+    categoria: row.categoria || "otros",
+    unidades: Number(row.unidades || 0),
+    total: Number(Number(row.total || 0).toFixed(2)),
+  }));
 
   const ticketPromedio =
     pedidosValidos > 0 ? Number((ventasTotales / pedidosValidos).toFixed(2)) : 0;
 
-  const pedidosActivos = pedidos.filter((p) =>
-    ["pendiente", "en_preparacion", "listo"].includes(p.estado)
-  ).length;
+  let mesasDisponibles = 0;
+  let mesasOcupadas = 0;
+  let totalMesas = 0;
+  for (const row of mesaStats) {
+    const count = Number(row.count || 0);
+    totalMesas += count;
+    if (row.estado === "disponible") mesasDisponibles = count;
+    if (row.estado === "ocupada") mesasOcupadas = count;
+  }
 
-  const mesasDisponibles = mesas.filter((m) => m.estado === "disponible").length;
-  const mesasOcupadas = mesas.filter((m) => m.estado === "ocupada").length;
+  let platosDisponibles = 0;
+  let totalPlatos = 0;
+  for (const row of platoStats) {
+    const count = Number(row.count || 0);
+    totalPlatos += count;
+    const isAvailable =
+      row.disponibilidad === true ||
+      row.disponibilidad === 1 ||
+      row.disponibilidad === "1" ||
+      row.disponibilidad === "true";
+    if (isAvailable) platosDisponibles += count;
+  }
 
-  const ingredientesBajoStock = ingredientes
-    .filter((ing) => ing.cantidad <= ing.stockMinimo)
-    .map((ing) => ({
-      ingredienteID: ing.ingredienteID,
-      nombre: ing.nombre,
-      cantidad: ing.cantidad,
-      stockMinimo: ing.stockMinimo,
-      unidad: ing.unidad,
-      inventarioNombre: ing.inventario?.nombre || "Sin asignar",
-    }));
+  const ingredientesBajoStock = ingredientesBajoStockEntities.map((ing) => ({
+    ingredienteID: ing.ingredienteID,
+    nombre: ing.nombre,
+    cantidad: ing.cantidad,
+    stockMinimo: ing.stockMinimo,
+    unidad: ing.unidad,
+    inventarioNombre: ing.inventario?.nombre || "Sin asignar",
+  }));
 
   return [
     {
       pedidosActivos,
-      totalPedidos: pedidos.length,
+      totalPedidos,
       pedidosPorEstado,
       mesasDisponibles,
       mesasOcupadas,
-      totalMesas: mesas.length,
-      platosDisponibles: platos.filter((p) => p.disponibilidad).length,
-      totalPlatos: platos.length,
+      totalMesas,
+      platosDisponibles,
+      totalPlatos,
       ingredientesBajoStock,
       turnosHoy: turnosHoy.map((t) => ({
         turnoID: t.turnoID,

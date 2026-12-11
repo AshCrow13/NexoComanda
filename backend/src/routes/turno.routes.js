@@ -12,6 +12,7 @@ import { requireRoles } from "../middlewares/authorization.middleware.js";
 import { idParamSchema, validate } from "../middlewares/validate.middleware.js";
 import {
   turnoCreateValidation,
+  turnoQueryValidation,
   turnoUpdateValidation,
 } from "../validations/turno.validation.js";
 import { ROLES } from "../entity/Empleado.entity.js";
@@ -20,7 +21,7 @@ const router = Router();
 
 router.use(authenticateJwt);
 
-router.get("/", getTurnos);
+router.get("/", validate(turnoQueryValidation, "query"), getTurnos);
 router.get("/:id", validate(idParamSchema, "params"), getTurnoById);
 router.post(
   "/",

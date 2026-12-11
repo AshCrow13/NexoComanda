@@ -18,3 +18,8 @@ export const ingredienteUpdateValidation = Joi.object({
   stockMinimo: Joi.number().integer().min(0).optional(),
   inventarioID: Joi.number().integer().positive().allow(null).optional(),
 }).min(1);
+
+export const ingredienteQueryValidation = Joi.object({
+  inventarioID: Joi.number().integer().positive().optional(),
+  bajoStock: Joi.boolean().optional(),
+});
