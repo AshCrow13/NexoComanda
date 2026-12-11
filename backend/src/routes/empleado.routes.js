@@ -13,6 +13,7 @@ import { requireRoles } from "../middlewares/authorization.middleware.js";
 import { idParamSchema, validate } from "../middlewares/validate.middleware.js";
 import {
   empleadoCreateValidation,
+  empleadoQueryValidation,
   empleadoUpdateValidation,
 } from "../validations/empleado.validation.js";
 import { ROLES } from "../entity/Empleado.entity.js";
@@ -27,7 +28,7 @@ router.get(
   getEmpleadosDirectorio
 );
 
-router.get("/", requireRoles(ROLES.ADMINISTRADOR), getEmpleados);
+router.get("/", requireRoles(ROLES.ADMINISTRADOR), validate(empleadoQueryValidation, "query"), getEmpleados);
 router.get(
   "/:id",
   requireRoles(ROLES.ADMINISTRADOR),

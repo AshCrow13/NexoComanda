@@ -16,6 +16,7 @@ import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
 import ConfirmModal from "../components/ui/ConfirmModal";
+import EmptyState from "../components/ui/EmptyState";
 import Spinner from "../components/ui/Spinner";
 
 const TONE_MAP = {
@@ -155,71 +156,79 @@ export default function MesasPage() {
         })}
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredMesas.map((mesa) => (
-          <Card key={mesa.mesaID} className="p-5">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-brand-50 p-2.5 text-brand-600">
-                  <Armchair className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2 className="font-serif text-xl font-semibold text-espresso">
-                    {mesa.nombre}
-                  </h2>
-                  <p className="flex items-center gap-1 text-xs text-stone-500">
-                    <Users className="h-3.5 w-3.5" />
-                    Capacidad: {mesa.capacidad} personas
-                  </p>
-                </div>
-              </div>
-              <Badge tone={TONE_MAP[mesa.estado] || "neutral"}>
-                {ESTADO_MESA_LABELS[mesa.estado] || mesa.estado}
-              </Badge>
-            </div>
-
-            {canToggleStatus && (
-              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
-                {["disponible", "ocupada", "reservada"].map((est) => (
-                  <button
-                    key={est}
-                    type="button"
-                    disabled={mesa.estado === est}
-                    onClick={() => handleEstadoChange(mesa.mesaID, est)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                      mesa.estado === est
-                        ? "bg-espresso text-white"
-                        : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
-                    }`}
-                  >
-                    {ESTADO_MESA_LABELS[est]}
-                  </button>
-                ))}
-                {isAdmin && (
-                  <div className="ml-auto inline-flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(mesa)}
-                      className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
-                      aria-label="Editar mesa"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(mesa)}
-                      className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
-                      aria-label="Eliminar mesa"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+      {filteredMesas.length === 0 ? (
+        <EmptyState
+          icon={Armchair}
+          title="No hay mesas en este estado"
+          description="Prueba seleccionando otro filtro o crea una nueva mesa."
+        />
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredMesas.map((mesa) => (
+            <Card key={mesa.mesaID} className="p-5">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="rounded-xl bg-brand-50 p-2.5 text-brand-600">
+                    <Armchair className="h-5 w-5" />
                   </div>
-                )}
+                  <div>
+                    <h2 className="font-serif text-xl font-semibold text-espresso">
+                      {mesa.nombre}
+                    </h2>
+                    <p className="flex items-center gap-1 text-xs text-stone-500">
+                      <Users className="h-3.5 w-3.5" />
+                      Capacidad: {mesa.capacidad} personas
+                    </p>
+                  </div>
+                </div>
+                <Badge tone={TONE_MAP[mesa.estado] || "neutral"}>
+                  {ESTADO_MESA_LABELS[mesa.estado] || mesa.estado}
+                </Badge>
               </div>
-            )}
-          </Card>
-        ))}
-      </div>
+
+              {canToggleStatus && (
+                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
+                  {["disponible", "ocupada", "reservada"].map((est) => (
+                    <button
+                      key={est}
+                      type="button"
+                      disabled={mesa.estado === est}
+                      onClick={() => handleEstadoChange(mesa.mesaID, est)}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                        mesa.estado === est
+                          ? "bg-espresso text-white"
+                          : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+                      }`}
+                    >
+                      {ESTADO_MESA_LABELS[est]}
+                    </button>
+                  ))}
+                  {isAdmin && (
+                    <div className="ml-auto inline-flex gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(mesa)}
+                        className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
+                        aria-label="Editar mesa"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(mesa)}
+                        className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                        aria-label="Eliminar mesa"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </Card>
+          ))}
+        </div>
+      )}
 
       <Modal
         isOpen={modalOpen}

@@ -511,6 +511,19 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       .set("Authorization", `Bearer ${adminToken}`);
     expect(badTurnoQuery.status).toBe(400);
 
+    const badPlatoQuery = await request(ctx.app).get("/api/plato?categoria=invalida");
+    expect(badPlatoQuery.status).toBe(400);
+
+    const badMesaQuery = await request(ctx.app)
+      .get("/api/mesa?estado=invalido")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(badMesaQuery.status).toBe(400);
+
+    const badEmpQuery = await request(ctx.app)
+      .get("/api/empleado?rol=invalido")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(badEmpQuery.status).toBe(400);
+
     const badInvEmp = await request(ctx.app)
       .post("/api/inventario")
       .set("Authorization", `Bearer ${adminToken}`)

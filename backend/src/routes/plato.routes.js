@@ -12,6 +12,7 @@ import { requireRoles } from "../middlewares/authorization.middleware.js";
 import { idParamSchema, validate } from "../middlewares/validate.middleware.js";
 import {
   platoCreateValidation,
+  platoQueryValidation,
   platoUpdateValidation,
 } from "../validations/plato.validation.js";
 import { ROLES } from "../entity/Empleado.entity.js";
@@ -19,7 +20,7 @@ import { ROLES } from "../entity/Empleado.entity.js";
 const router = Router();
 
 // Carta pública
-router.get("/", getPlatos);
+router.get("/", validate(platoQueryValidation, "query"), getPlatos);
 router.get("/:id", validate(idParamSchema, "params"), getPlatoById);
 
 // Gestión protegida para Jefe de Cocina y Administrador

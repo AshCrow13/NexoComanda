@@ -23,3 +23,9 @@ export const mesaEstadoValidation = Joi.object({
     .valid(...ESTADOS_MESA)
     .required(),
 });
+
+export const mesaQueryValidation = Joi.object({
+  estado: Joi.string()
+    .valid(...ESTADOS_MESA)
+    .optional(),
+});

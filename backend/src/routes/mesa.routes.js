@@ -14,6 +14,7 @@ import { idParamSchema, validate } from "../middlewares/validate.middleware.js";
 import {
   mesaCreateValidation,
   mesaEstadoValidation,
+  mesaQueryValidation,
   mesaUpdateValidation,
 } from "../validations/mesa.validation.js";
 import { ROLES } from "../entity/Empleado.entity.js";
@@ -22,7 +23,7 @@ const router = Router();
 
 router.use(authenticateJwt);
 
-router.get("/", getMesas);
+router.get("/", validate(mesaQueryValidation, "query"), getMesas);
 router.get("/:id", validate(idParamSchema, "params"), getMesaById);
 router.patch(
   "/:id/estado",

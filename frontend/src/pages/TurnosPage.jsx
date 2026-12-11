@@ -16,6 +16,7 @@ import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
 import ConfirmModal from "../components/ui/ConfirmModal";
+import EmptyState from "../components/ui/EmptyState";
 import Spinner from "../components/ui/Spinner";
 
 const EMPTY_FORM = {
@@ -141,52 +142,64 @@ export default function TurnosPage() {
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {turnos.map((turno) => (
-          <Card key={turno.turnoID} className="p-5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="rounded-xl bg-brand-50 p-2 text-brand-600">
-                  <CalendarClock className="h-5 w-5" />
+      {turnos.length === 0 ? (
+        <EmptyState
+          icon={CalendarClock}
+          title="No hay turnos programados"
+          description={
+            fechaFiltro
+              ? "No se encontraron turnos para la fecha seleccionada."
+              : "Aún no hay turnos registrados en el sistema."
+          }
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {turnos.map((turno) => (
+            <Card key={turno.turnoID} className="p-5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="rounded-xl bg-brand-50 p-2 text-brand-600">
+                    <CalendarClock className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-serif text-lg font-semibold text-espresso">
+                      {turno.empleado?.nombre || `Empleado #${turno.empleadoID}`}
+                    </h2>
+                    <p className="text-xs text-stone-500">{turno.fecha}</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="font-serif text-lg font-semibold text-espresso">
-                    {turno.empleado?.nombre || `Empleado #${turno.empleadoID}`}
-                  </h2>
-                  <p className="text-xs text-stone-500">{turno.fecha}</p>
-                </div>
+                {turno.empleado?.rol && <Badge tone="brand">{turno.empleado.rol}</Badge>}
               </div>
-              {turno.empleado?.rol && <Badge tone="brand">{turno.empleado.rol}</Badge>}
-            </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-sm">
-              <span className="font-mono font-medium text-espresso">
-                {turno.horaInicio} — {turno.horaFin}
-              </span>
-              {canManage && (
-                <div className="inline-flex gap-1">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(turno)}
-                    className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
-                    aria-label="Editar turno"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(turno)}
-                    className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
-                    aria-label="Eliminar turno"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
-            </div>
-          </Card>
-        ))}
-      </div>
+              <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-sm">
+                <span className="font-mono font-medium text-espresso">
+                  {turno.horaInicio} — {turno.horaFin}
+                </span>
+                {canManage && (
+                  <div className="inline-flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(turno)}
+                      className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
+                      aria-label="Editar turno"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(turno)}
+                      className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                      aria-label="Eliminar turno"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
 
       <Modal
         isOpen={modalOpen}

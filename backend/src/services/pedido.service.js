@@ -241,10 +241,10 @@ export async function createPedidoService(data, empleadoID) {
         )
       );
 
-      if (mesa.estado === "disponible") {
-        mesa.estado = "ocupada";
-        await txMesaRepo.save(mesa);
-      }
+      await txMesaRepo.update(
+        { mesaID: mesa.mesaID, estado: "disponible" },
+        { estado: "ocupada" }
+      );
 
       return { createdPedidoId: pedido.pedidoID, alertasStockBajo: lowStockAlerts };
     });

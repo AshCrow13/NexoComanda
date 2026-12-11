@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, Users } from "lucide-react";
 import {
   createEmpleado,
   deleteEmpleado,
@@ -14,6 +14,7 @@ import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
 import ConfirmModal from "../components/ui/ConfirmModal";
+import EmptyState from "../components/ui/EmptyState";
 import Spinner from "../components/ui/Spinner";
 
 const ROLES_LIST = ["Administrador", "JefeCocina", "Chef", "Mesero"];
@@ -132,49 +133,63 @@ export default function EmpleadosPage() {
         ))}
       </div>
 
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600">
-              <tr>
-                <th className="px-4 py-3">Nombre</th>
-                <th className="px-4 py-3">Correo</th>
-                <th className="px-4 py-3">Contacto</th>
-                <th className="px-4 py-3">Rol</th>
-                <th className="px-4 py-3 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-100">
-              {filtered.map((emp) => (
-                <tr key={emp.empleadoID} className="hover:bg-cream/60">
-                  <td className="px-4 py-3 font-medium text-espresso">{emp.nombre}</td>
-                  <td className="px-4 py-3 text-stone-600">{emp.email}</td>
-                  <td className="px-4 py-3 text-stone-600">{emp.contacto || "—"}</td>
-                  <td className="px-4 py-3">
-                    <Badge tone="brand">{emp.rol}</Badge>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="inline-flex gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => openEdit(emp)}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      {emp.empleadoID !== user?.empleadoID && (
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="Sin empleados en este rol"
+          description="Prueba seleccionando otro filtro o registra un nuevo integrante del equipo."
+        />
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600">
+                <tr>
+                  <th className="px-4 py-3">Nombre</th>
+                  <th className="px-4 py-3">Correo</th>
+                  <th className="px-4 py-3">Contacto</th>
+                  <th className="px-4 py-3">Rol</th>
+                  <th className="px-4 py-3 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {filtered.map((emp) => (
+                  <tr key={emp.empleadoID} className="hover:bg-cream/60">
+                    <td className="px-4 py-3 font-medium text-espresso">{emp.nombre}</td>
+                    <td className="px-4 py-3 text-stone-600">{emp.email}</td>
+                    <td className="px-4 py-3 text-stone-600">{emp.contacto || "—"}</td>
+                    <td className="px-4 py-3">
+                      <Badge tone="brand">{emp.rol}</Badge>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex gap-1">
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => setDeleteTarget(emp)}
+                          onClick={() => openEdit(emp)}
+                          aria-label={`Editar a ${emp.nombre}`}
                         >
-                          <Trash2 className="h-4 w-4 text-red-600" />
+                          <Pencil className="h-4 w-4" />
                         </Button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+                        {emp.empleadoID !== user?.empleadoID && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setDeleteTarget(emp)}
+                            aria-label={`Eliminar a ${emp.nombre}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-600" />
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
 
       <Modal
         isOpen={modalOpen}

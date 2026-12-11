@@ -45,10 +45,10 @@ export async function getDashboardResumenService() {
       .leftJoin("det.plato", "plato")
       .where("p.estado != :cancelado", { cancelado: "cancelado" })
       .select("COALESCE(plato.categoria, 'otros')", "categoria")
-      .addSelect("COALESCE(SUM(det.subtotal), 0)", "total")
+      .addSelect("COALESCE(SUM(det.subtotal), 0)", "totalVentas")
       .addSelect("COALESCE(SUM(det.cantidad), 0)", "unidades")
       .groupBy("plato.categoria")
-      .orderBy("total", "DESC")
+      .orderBy("totalVentas", "DESC")
       .getRawMany(),
     ds
       .getRepository(PedidoDetalleSchema)
@@ -60,12 +60,12 @@ export async function getDashboardResumenService() {
       .addSelect("plato.nombre", "nombre")
       .addSelect("COALESCE(plato.categoria, 'otros')", "categoria")
       .addSelect("COALESCE(SUM(det.cantidad), 0)", "unidades")
-      .addSelect("COALESCE(SUM(det.subtotal), 0)", "total")
+      .addSelect("COALESCE(SUM(det.subtotal), 0)", "totalVentas")
       .groupBy("det.platoID")
       .addGroupBy("plato.nombre")
       .addGroupBy("plato.categoria")
       .orderBy("unidades", "DESC")
-      .addOrderBy("total", "DESC")
+      .addOrderBy("totalVentas", "DESC")
       .limit(5)
       .getRawMany(),
     ds
@@ -115,7 +115,7 @@ export async function getDashboardResumenService() {
 
   const ventasPorCategoria = catStats.map((row) => ({
     categoria: row.categoria || "otros",
-    total: Number(Number(row.total || 0).toFixed(2)),
+    total: Number(Number(row.totalVentas || 0).toFixed(2)),
     unidades: Number(row.unidades || 0),
   }));
 
@@ -124,7 +124,7 @@ export async function getDashboardResumenService() {
     nombre: row.nombre || `Plato #${row.platoID}`,
     categoria: row.categoria || "otros",
     unidades: Number(row.unidades || 0),
-    total: Number(Number(row.total || 0).toFixed(2)),
+    total: Number(Number(row.totalVentas || 0).toFixed(2)),
   }));
 
   const ticketPromedio =

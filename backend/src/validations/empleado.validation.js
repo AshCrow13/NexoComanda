@@ -38,3 +38,9 @@ export const empleadoUpdateValidation = Joi.object({
   .messages({
     "object.min": "Debes enviar al menos un campo para actualizar.",
   });
+
+export const empleadoQueryValidation = Joi.object({
+  rol: Joi.string()
+    .valid(...ROL_VALUES)
+    .optional(),
+});

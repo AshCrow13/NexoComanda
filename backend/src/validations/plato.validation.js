@@ -31,3 +31,10 @@ export const platoUpdateValidation = Joi.object({
   disponibilidad: Joi.boolean().optional(),
   ingredientes: Joi.array().items(ingredienteItemSchema).min(1).optional(),
 }).min(1);
+
+export const platoQueryValidation = Joi.object({
+  categoria: Joi.string()
+    .valid(...CATEGORIAS_PLATO)
+    .optional(),
+  disponibilidad: Joi.boolean().optional(),
+});
