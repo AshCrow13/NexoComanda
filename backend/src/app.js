@@ -21,11 +21,14 @@ export function createApp() {
 
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
-  app.use(
-    helmet({
-      contentSecurityPolicy: false,
-    })
-  );
+  const helmetDefault = helmet();
+  const helmetDocs = helmet({ contentSecurityPolicy: false });
+  app.use((req, res, next) => {
+    if (req.path === "/api/docs" || req.path.startsWith("/api/docs/")) {
+      return helmetDocs(req, res, next);
+    }
+    return helmetDefault(req, res, next);
+  });
 
   const allowedOrigins = CORS_ORIGIN.split(",").map((origin) => origin.trim());
   app.use(

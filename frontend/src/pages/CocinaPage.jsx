@@ -381,7 +381,11 @@ export default function CocinaPage() {
                           </ul>
 
                           {ticket.notas && (
-                            <div className="mt-3 rounded-lg border border-amber-400/50 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-600 dark:text-amber-300">
+                            <div
+                              className={`mt-3 rounded-lg border border-amber-400/50 bg-amber-500/10 px-3 py-2 text-xs font-medium ${
+                                darkMode ? "text-amber-300" : "text-amber-700"
+                              }`}
+                            >
                               Nota: {ticket.notas}
                             </div>
                           )}

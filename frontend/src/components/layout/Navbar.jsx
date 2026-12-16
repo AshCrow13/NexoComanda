@@ -215,6 +215,7 @@ export default function Navbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           className="rounded-lg p-2 text-stone-600 hover:bg-stone-100 lg:hidden"
           aria-label="Abrir menú"
+          aria-expanded={mobileOpen}
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>

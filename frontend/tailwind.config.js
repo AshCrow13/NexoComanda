@@ -5,7 +5,7 @@ export default {
     extend: {
       fontFamily: {
         serif: ["Newsreader", "Georgia", "serif"],
-        sans: ["Poppins", "system-ui", "sans-serif"],
+        sans: ["system-ui", "-apple-system", "sans-serif"],
       },
       colors: {
         brand: {

@@ -10,7 +10,7 @@ import TurnoSchema from "../entity/Turno.entity.js";
 
 function escapeCsvCell(value) {
   const str = String(value ?? "");
-  const safe = /^[=+\-@]/.test(str) ? `'${str}` : str;
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
   if (/[",\r\n]/.test(safe)) {
     return `"${safe.replace(/"/g, '""')}"`;
   }

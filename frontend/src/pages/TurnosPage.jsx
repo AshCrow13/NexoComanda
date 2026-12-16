@@ -128,8 +128,11 @@ export default function TurnosPage() {
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <label className="text-sm font-medium text-stone-700">Filtrar por fecha:</label>
+        <label htmlFor="filtro-fecha-turno" className="text-sm font-medium text-stone-700">
+          Filtrar por fecha:
+        </label>
         <input
+          id="filtro-fecha-turno"
           type="date"
           value={fechaFiltro}
           onChange={(e) => setFechaFiltro(e.target.value)}
