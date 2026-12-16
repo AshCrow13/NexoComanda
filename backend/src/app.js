@@ -1,4 +1,6 @@
 "use strict";
+import fs from "fs";
+import path from "path";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -6,7 +8,13 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
-import { CORS_ORIGIN, NODE_ENV } from "./config/configEnv.js";
+import {
+  CORS_ORIGIN,
+  FRONTEND_DIST_DIR,
+  NODE_ENV,
+  RENDER_EXTERNAL_URL,
+  SERVE_FRONTEND,
+} from "./config/configEnv.js";
 import { BRAND } from "./config/brand.js";
 import { swaggerSpec } from "./config/swagger.js";
 import indexRoutes from "./routes/index.routes.js";
@@ -21,7 +29,21 @@ export function createApp() {
 
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
-  const helmetDefault = helmet();
+  const helmetDefault = helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", "data:", "blob:"],
+        fontSrc: ["'self'", "data:"],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+  });
   const helmetDocs = helmet({ contentSecurityPolicy: false });
   app.use((req, res, next) => {
     if (req.path === "/api/docs" || req.path.startsWith("/api/docs/")) {
@@ -30,7 +52,12 @@ export function createApp() {
     return helmetDefault(req, res, next);
   });
 
-  const allowedOrigins = CORS_ORIGIN.split(",").map((origin) => origin.trim());
+  const allowedOrigins = [
+    ...CORS_ORIGIN.split(","),
+    RENDER_EXTERNAL_URL,
+  ]
+    .map((origin) => origin.trim())
+    .filter(Boolean);
   app.use(
     cors({
       credentials: true,
@@ -88,6 +115,17 @@ export function createApp() {
   app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
   app.use("/api", indexRoutes);
+
+  const frontendIndexPath = path.join(FRONTEND_DIST_DIR, "index.html");
+  if (SERVE_FRONTEND && fs.existsSync(frontendIndexPath)) {
+    app.use(express.static(FRONTEND_DIST_DIR, { maxAge: "1h" }));
+    app.get("*", (req, res, next) => {
+      if (req.path === "/api" || req.path.startsWith("/api/")) {
+        return next();
+      }
+      return res.sendFile(frontendIndexPath);
+    });
+  }
 
   app.use((_req, res) => {
     return handleErrorClient(res, 404, "Recurso no encontrado");

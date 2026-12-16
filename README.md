@@ -20,6 +20,14 @@ Aplicación full-stack para la operación diaria de un restaurante: combina una 
 
 ---
 
+## Capturas
+
+| Panel Operativo | Pantalla de Cocina (KDS) | Carta Pública |
+| :---: | :---: | :---: |
+| ![Panel Operativo](docs/screenshots/dashboard.png) | ![Pantalla de Cocina KDS](docs/screenshots/kds-cocina.png) | ![Carta Pública](docs/screenshots/menu-publico.png) |
+
+---
+
 ## Stack Tecnológico
 
 | Capa | Tecnologías |
@@ -108,6 +116,13 @@ npm run dev
 ```
 
 Abre `http://localhost:5173` en tu navegador.
+
+### Opción 4: Despliegue gratuito en Render (Blueprint 1 clic con `sql.js`)
+
+El repositorio incluye [`render.yaml`](render.yaml) para desplegar frontend + backend como un único Web Service gratuito (`plan: free`) usando `DB_TYPE=sqljs` y `SERVE_FRONTEND=true` (Express sirve `frontend/dist` y `/api`):
+
+1. En Render, crea un **New → Blueprint** y conecta este repositorio.
+2. Render generará automáticamente `ACCESS_TOKEN_SECRET` y levantará la app con el seed demo listo en `/api/health`.
 
 ### Opción 3: Local con PostgreSQL propio
 

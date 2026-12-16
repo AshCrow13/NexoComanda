@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: nexocomanda
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix frontend ci && npm --prefix frontend run build && npm --prefix backend ci
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DB_TYPE
+        value: sqljs
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true

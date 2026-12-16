@@ -24,6 +24,10 @@ export const DB_USERNAME = process.env.DB_USERNAME || "postgres";
 export const DB_PASSWORD = process.env.DB_PASSWORD || "postgres";
 export const DB_NAME = process.env.DB_NAME || "nexocomanda";
 export const SQLJS_PATH = process.env.SQLJS_PATH || "";
+export const SERVE_FRONTEND = process.env.SERVE_FRONTEND === "true";
+export const FRONTEND_DIST_DIR =
+  process.env.FRONTEND_DIST_DIR || path.resolve(_dirname, "../../../frontend/dist");
+export const RENDER_EXTERNAL_URL = process.env.RENDER_EXTERNAL_URL || "";
 
 let jwtSecret = process.env.ACCESS_TOKEN_SECRET;
 if (!jwtSecret) {
