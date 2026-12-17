@@ -23,11 +23,15 @@ export async function getMesaByIdService(id) {
 
 export async function createMesaService(data) {
   const repo = getDataSource().getRepository(MesaSchema);
-  const existing = await repo.findOneBy({ nombre: data.nombre });
+  const nombreTrim = data.nombre.trim();
+  const existing = await repo
+    .createQueryBuilder("m")
+    .where("LOWER(m.nombre) = LOWER(:nombre)", { nombre: nombreTrim })
+    .getOne();
   if (existing) {
     return [null, { status: 409, message: "Ya existe una mesa con ese nombre" }];
   }
-  const mesa = repo.create(data);
+  const mesa = repo.create({ ...data, nombre: nombreTrim });
   const saved = await repo.save(mesa);
   return [saved, null];
 }
@@ -40,10 +44,15 @@ export async function updateMesaService(id, data) {
   }
 
   if (data.nombre) {
-    const existing = await repo.findOneBy({ nombre: data.nombre });
+    const nombreTrim = data.nombre.trim();
+    const existing = await repo
+      .createQueryBuilder("m")
+      .where("LOWER(m.nombre) = LOWER(:nombre)", { nombre: nombreTrim })
+      .getOne();
     if (existing && existing.mesaID !== id) {
       return [null, { status: 409, message: "Ya existe otra mesa con ese nombre" }];
     }
+    data.nombre = nombreTrim;
   }
 
   repo.merge(mesa, data);

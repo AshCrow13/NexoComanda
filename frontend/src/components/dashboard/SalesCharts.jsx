@@ -4,11 +4,11 @@ import Card from "../ui/Card";
 import Badge from "../ui/Badge";
 
 const BAR_COLORS = [
+  "bg-brand-700",
   "bg-brand-600",
-  "bg-amber-500",
-  "bg-emerald-600",
-  "bg-sky-600",
-  "bg-stone-500",
+  "bg-brand-500",
+  "bg-brand-500/70",
+  "bg-stone-400",
 ];
 
 export default function SalesCharts({ ventasPorCategoria = [], topPlatos = [] }) {
@@ -53,7 +53,7 @@ export default function SalesCharts({ ventasPorCategoria = [], topPlatos = [] })
                     <span className="font-medium text-espresso">
                       {CATEGORIA_LABELS[item.categoria] || item.categoria}
                     </span>
-                    <span className="text-xs text-stone-600">
+                    <span className="text-xs tabular-nums text-stone-600">
                       <strong className="text-espresso">{formatCLP(item.total)}</strong> ·{" "}
                       {item.unidades} uds ({pct}%)
                     </span>
@@ -108,7 +108,7 @@ export default function SalesCharts({ ventasPorCategoria = [], topPlatos = [] })
                         {CATEGORIA_LABELS[plato.categoria] || plato.categoria}
                       </Badge>
                     </div>
-                    <span className="shrink-0 text-xs text-stone-600">
+                    <span className="shrink-0 text-xs tabular-nums text-stone-600">
                       <strong className="text-espresso">{plato.unidades}x</strong> ·{" "}
                       {formatCLP(plato.total)}
                     </span>

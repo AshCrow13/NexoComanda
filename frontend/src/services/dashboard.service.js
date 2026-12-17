@@ -25,6 +25,23 @@ export async function exportPedidosCsv(params = {}) {
     link.remove();
     window.URL.revokeObjectURL(url);
   } catch (error) {
+    if (error?.response?.data instanceof Blob) {
+      try {
+        const text = await error.response.data.text();
+        const parsed = JSON.parse(text);
+        const msg =
+          (Array.isArray(parsed?.details) && parsed.details.join(" ")) ||
+          (typeof parsed?.details === "string" && parsed.details) ||
+          parsed?.message;
+        if (msg) {
+          throw new Error(msg);
+        }
+      } catch (parseErr) {
+        if (parseErr instanceof Error && parseErr.message && parseErr.name !== "SyntaxError") {
+          throw parseErr;
+        }
+      }
+    }
     throw new Error(extractErrorMessage(error, "Error al exportar CSV"));
   }
 }

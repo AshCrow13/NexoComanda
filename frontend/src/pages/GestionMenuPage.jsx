@@ -176,7 +176,7 @@ export default function GestionMenuPage() {
             onClick={() => setCategoriaFiltro("todas")}
             className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
               categoriaFiltro === "todas"
-                ? "bg-espresso text-white"
+                ? "bg-brand-600 text-white shadow-sm"
                 : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
             }`}
           >
@@ -189,7 +189,7 @@ export default function GestionMenuPage() {
               onClick={() => setCategoriaFiltro(key)}
               className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
                 categoriaFiltro === key
-                  ? "bg-espresso text-white"
+                  ? "bg-brand-600 text-white shadow-sm"
                   : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
               }`}
             >

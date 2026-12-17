@@ -52,6 +52,10 @@ export function createApp() {
     return helmetDefault(req, res, next);
   });
 
+  if (NODE_ENV !== "test") {
+    app.use(morgan("dev"));
+  }
+
   const allowedOrigins = [
     ...CORS_ORIGIN.split(","),
     RENDER_EXTERNAL_URL,
@@ -59,24 +63,21 @@ export function createApp() {
     .map((origin) => origin.trim())
     .filter(Boolean);
   app.use(
-    cors({
-      credentials: true,
-      origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error("Origen no permitido por CORS"));
-      },
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      const host = req.get("host");
+      const sameOrigin = host ? `${req.protocol}://${host}` : null;
+
+      if (!origin || allowedOrigins.includes(origin) || (sameOrigin && origin === sameOrigin)) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      return callback(new Error("Origen no permitido por CORS"));
     })
   );
 
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
-
-  if (NODE_ENV !== "test") {
-    app.use(morgan("dev"));
-  }
 
   if (NODE_ENV !== "test") {
     const loginLimiter = rateLimit({
@@ -118,11 +119,24 @@ export function createApp() {
 
   const frontendIndexPath = path.join(FRONTEND_DIST_DIR, "index.html");
   if (SERVE_FRONTEND && fs.existsSync(frontendIndexPath)) {
-    app.use(express.static(FRONTEND_DIST_DIR, { maxAge: "1h" }));
+    app.use(
+      express.static(FRONTEND_DIST_DIR, {
+        setHeaders(res, filePath) {
+          if (path.basename(filePath) === "index.html") {
+            res.setHeader("Cache-Control", "no-cache");
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+          } else {
+            res.setHeader("Cache-Control", "public, max-age=3600");
+          }
+        },
+      })
+    );
     app.get("*", (req, res, next) => {
       if (req.path === "/api" || req.path.startsWith("/api/")) {
         return next();
       }
+      res.setHeader("Cache-Control", "no-cache");
       return res.sendFile(frontendIndexPath);
     });
   }

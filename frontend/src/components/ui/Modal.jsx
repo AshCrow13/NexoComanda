@@ -7,7 +7,13 @@ const FOCUSABLE_SELECTOR =
 export default function Modal({ isOpen, onClose, title, children, maxWidth = "max-w-lg" }) {
   const titleId = useId();
   const dialogRef = useRef(null);
+  const contentRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -16,7 +22,9 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
     const dialogEl = dialogRef.current;
 
     if (dialogEl) {
-      const firstFocusable = dialogEl.querySelector(FOCUSABLE_SELECTOR);
+      const firstFocusable =
+        contentRef.current?.querySelector(FOCUSABLE_SELECTOR) ||
+        dialogEl.querySelector(FOCUSABLE_SELECTOR);
       if (firstFocusable instanceof HTMLElement) {
         firstFocusable.focus();
       } else {
@@ -26,7 +34,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current?.();
         return;
       }
 
@@ -58,7 +66,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
         previousFocusRef.current.focus();
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -89,7 +97,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
             <X className="h-5 w-5" />
           </button>
         </div>
-        {children}
+        <div ref={contentRef}>{children}</div>
       </div>
     </div>
   );

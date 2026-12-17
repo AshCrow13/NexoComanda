@@ -106,13 +106,13 @@ export default function MenuPage() {
           {filtered.map((plato) => (
             <Card key={plato.platoID} className="flex flex-col justify-between p-6">
               <div>
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <Badge tone="brand">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-brand-700">
                     {CATEGORIA_LABELS[plato.categoria] || plato.categoria}
-                  </Badge>
-                  <Badge tone={plato.disponibilidad ? "success" : "danger"}>
-                    {plato.disponibilidad ? "Disponible" : "Agotado"}
-                  </Badge>
+                  </span>
+                  {!plato.disponibilidad && (
+                    <Badge tone="danger">Agotado</Badge>
+                  )}
                 </div>
                 <h2 className="font-serif text-xl font-semibold text-espresso">
                   {plato.nombre}
@@ -127,11 +127,8 @@ export default function MenuPage() {
                   </p>
                 )}
               </div>
-              <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-4">
-                <span className="text-xs uppercase tracking-wider text-stone-400">
-                  Precio carta
-                </span>
-                <span className="text-lg font-bold text-brand-700">
+              <div className="mt-5 flex items-center justify-end border-t border-stone-100 pt-4">
+                <span className="text-lg font-bold tabular-nums text-espresso">
                   {formatCLP(plato.precio)}
                 </span>
               </div>

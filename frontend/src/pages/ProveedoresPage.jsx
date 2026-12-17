@@ -166,13 +166,19 @@ export default function ProveedoresPage() {
                   {isAdmin && (
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => openEdit(prov)}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => openEdit(prov)}
+                          aria-label={`Editar ${prov.nombre}`}
+                        >
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => setDeleteTarget(prov)}
+                          aria-label={`Eliminar ${prov.nombre}`}
                         >
                           <Trash2 className="h-4 w-4 text-red-600" />
                         </Button>

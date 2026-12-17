@@ -140,4 +140,28 @@ describe("Autenticación, Salud y RBAC", () => {
       .send({ passwordActual: "NuevaClave1!", passwordNueva: "Demo1234!" });
     expect(restore.status).toBe(200);
   });
+
+  it("CORS permite peticiones same-origin (ej. localhost:3000) y rechaza orígenes externos con 403", async () => {
+    const sameOriginRes = await request(ctx.app)
+      .post("/api/auth/login")
+      .set("Host", "localhost:3000")
+      .set("Origin", "http://localhost:3000")
+      .send({ email: "admin@nexocomanda.cl", password: "Demo1234!" });
+    expect(sameOriginRes.status).toBe(200);
+
+    const evilOriginRes = await request(ctx.app)
+      .post("/api/auth/login")
+      .set("Host", "localhost:3000")
+      .set("Origin", "https://evil.example.com")
+      .send({ email: "admin@nexocomanda.cl", password: "Demo1234!" });
+    expect(evilOriginRes.status).toBe(403);
+  });
+
+  it("POST /api/auth/login recorta espacios en el correo electrónico", async () => {
+    const res = await request(ctx.app)
+      .post("/api/auth/login")
+      .send({ email: "  admin@nexocomanda.cl  ", password: "Demo1234!" });
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.email).toBe("admin@nexocomanda.cl");
+  });
 });

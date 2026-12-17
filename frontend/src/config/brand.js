@@ -1,6 +1,6 @@
 export const BRAND = {
   name: "NexoComanda",
-  tagline: "Cocina de autor & gestión gastronómica",
+  tagline: "Gestión gastronómica y carta digital",
   emailDomain: "nexocomanda.cl",
   address: "Av. Libertad 420, Concepción, Chile",
   phone: "+56 41 240 8190",
@@ -53,6 +53,14 @@ export const ESTADO_PEDIDO_LABELS = {
   listo: "Listo para servir",
   entregado: "Entregado",
   cancelado: "Cancelado",
+};
+
+export const ESTADO_PEDIDO_TONES = {
+  pendiente: "warning",
+  en_preparacion: "info",
+  listo: "success",
+  entregado: "neutral",
+  cancelado: "danger",
 };
 
 export const ESTADO_MESA_LABELS = {

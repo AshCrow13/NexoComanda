@@ -118,6 +118,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      { path: "*", element: <Error404 /> },
     ],
   },
 ]);

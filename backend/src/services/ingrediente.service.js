@@ -1,5 +1,4 @@
 "use strict";
-import { IsNull } from "typeorm";
 import { getDataSource } from "../config/configDb.js";
 import IngredienteSchema from "../entity/Ingrediente.entity.js";
 import InventarioSchema from "../entity/Inventario.entity.js";
@@ -65,10 +64,17 @@ export async function createIngredienteService(data) {
     }
   }
 
-  const existing = await repo.findOneBy({
-    nombre: data.nombre,
-    inventarioID: data.inventarioID ? data.inventarioID : IsNull(),
-  });
+  const nombreTrim = data.nombre.trim();
+  const invId = data.inventarioID || null;
+  const dupQb = repo
+    .createQueryBuilder("i")
+    .where("LOWER(i.nombre) = LOWER(:nombre)", { nombre: nombreTrim });
+  if (invId) {
+    dupQb.andWhere("i.inventarioID = :invId", { invId });
+  } else {
+    dupQb.andWhere("i.inventarioID IS NULL");
+  }
+  const existing = await dupQb.getOne();
   if (existing) {
     return [
       null,
@@ -76,7 +82,7 @@ export async function createIngredienteService(data) {
     ];
   }
 
-  const created = repo.create(data);
+  const created = repo.create({ ...data, nombre: nombreTrim });
   const saved = await repo.save(created);
   return getIngredienteByIdService(saved.ingredienteID);
 }
@@ -99,14 +105,19 @@ export async function updateIngredienteService(id, data) {
     }
   }
 
-  const nextNombre = data.nombre ?? ingrediente.nombre;
+  const nextNombre = (data.nombre ?? ingrediente.nombre).trim();
   const nextInventarioID =
     data.inventarioID !== undefined ? data.inventarioID : ingrediente.inventarioID;
 
-  const duplicate = await repo.findOneBy({
-    nombre: nextNombre,
-    inventarioID: nextInventarioID ? nextInventarioID : IsNull(),
-  });
+  const dupQb = repo
+    .createQueryBuilder("i")
+    .where("LOWER(i.nombre) = LOWER(:nombre)", { nombre: nextNombre });
+  if (nextInventarioID) {
+    dupQb.andWhere("i.inventarioID = :invId", { invId: nextInventarioID });
+  } else {
+    dupQb.andWhere("i.inventarioID IS NULL");
+  }
+  const duplicate = await dupQb.getOne();
   if (duplicate && duplicate.ingredienteID !== id) {
     return [
       null,
@@ -114,7 +125,7 @@ export async function updateIngredienteService(id, data) {
     ];
   }
 
-  repo.merge(ingrediente, data);
+  repo.merge(ingrediente, data.nombre !== undefined ? { ...data, nombre: nextNombre } : data);
   await repo.save(ingrediente);
   return getIngredienteByIdService(id);
 }

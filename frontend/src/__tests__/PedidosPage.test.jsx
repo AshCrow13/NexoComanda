@@ -85,6 +85,7 @@ describe("PedidosPage", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: /^Cancelar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Confirmar cancelación/i }));
     await waitFor(() => {
       expect(updateSpy).toHaveBeenCalledWith(7, "cancelado");
       expect(screen.getByText(/Pedido #7 cancelado y stock repuesto en inventario/i)).toBeInTheDocument();

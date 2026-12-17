@@ -1,6 +1,6 @@
 "use strict";
 import { getDataSource } from "../config/configDb.js";
-import EmpleadoSchema from "../entity/Empleado.entity.js";
+import EmpleadoSchema, { ROLES } from "../entity/Empleado.entity.js";
 import { encryptPassword } from "../helpers/bcrypt.helper.js";
 
 function sanitizeEmpleado(empleado) {
@@ -66,6 +66,23 @@ export async function updateEmpleadoService(id, data) {
   const empleado = await repo.findOneBy({ empleadoID: id });
   if (!empleado) {
     return [null, { status: 404, message: "Empleado no encontrado" }];
+  }
+
+  if (
+    empleado.rol === ROLES.ADMINISTRADOR &&
+    data.rol &&
+    data.rol !== ROLES.ADMINISTRADOR
+  ) {
+    const adminCount = await repo.count({ where: { rol: ROLES.ADMINISTRADOR } });
+    if (adminCount <= 1) {
+      return [
+        null,
+        {
+          status: 400,
+          message: "No puedes cambiar el rol del último administrador del sistema",
+        },
+      ];
+    }
   }
 
   if (data.email) {

@@ -59,7 +59,11 @@ export async function createPlatoService(data) {
   const platoRepo = ds.getRepository(PlatoSchema);
   const ingredienteRepo = ds.getRepository(IngredienteSchema);
 
-  const existing = await platoRepo.findOneBy({ nombre: data.nombre });
+  const nombreTrim = data.nombre.trim();
+  const existing = await platoRepo
+    .createQueryBuilder("p")
+    .where("LOWER(p.nombre) = LOWER(:nombre)", { nombre: nombreTrim })
+    .getOne();
   if (existing) {
     return [null, { status: 409, message: "Ya existe un plato con ese nombre" }];
   }
@@ -76,7 +80,7 @@ export async function createPlatoService(data) {
 
     const plato = await txPlatoRepo.save(
       txPlatoRepo.create({
-        nombre: data.nombre,
+        nombre: nombreTrim,
         descripcion: data.descripcion || "",
         categoria: data.categoria || "plato_principal",
         precio: data.precio,
@@ -115,10 +119,15 @@ export async function updatePlatoService(id, data) {
   }
 
   if (data.nombre) {
-    const existing = await platoRepo.findOneBy({ nombre: data.nombre });
+    const nombreTrim = data.nombre.trim();
+    const existing = await platoRepo
+      .createQueryBuilder("p")
+      .where("LOWER(p.nombre) = LOWER(:nombre)", { nombre: nombreTrim })
+      .getOne();
     if (existing && existing.platoID !== id) {
       return [null, { status: 409, message: "Ya existe otro plato con ese nombre" }];
     }
+    data.nombre = nombreTrim;
   }
 
   if (data.ingredientes) {

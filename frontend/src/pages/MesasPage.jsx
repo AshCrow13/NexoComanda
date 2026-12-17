@@ -146,7 +146,7 @@ export default function MesasPage() {
               onClick={() => setEstadoFiltro(est)}
               className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
                 estadoFiltro === est
-                  ? "bg-espresso text-white"
+                  ? "bg-brand-600 text-white shadow-sm"
                   : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
               }`}
             >
@@ -194,10 +194,10 @@ export default function MesasPage() {
                       type="button"
                       disabled={mesa.estado === est}
                       onClick={() => handleEstadoChange(mesa.mesaID, est)}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                      className={`rounded-lg px-2.5 py-1 text-xs transition ${
                         mesa.estado === est
-                          ? "bg-espresso text-white"
-                          : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+                          ? "border border-stone-300 bg-stone-100 font-semibold text-espresso"
+                          : "border border-stone-200 bg-white font-medium text-stone-600 hover:bg-stone-50"
                       }`}
                     >
                       {ESTADO_MESA_LABELS[est]}

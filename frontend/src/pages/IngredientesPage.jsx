@@ -196,10 +196,20 @@ export default function IngredientesPage() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => openEdit(ing)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => openEdit(ing)}
+                        aria-label={`Editar ${ing.nombre}`}
+                      >
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setDeleteTarget(ing)}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setDeleteTarget(ing)}
+                        aria-label={`Eliminar ${ing.nombre}`}
+                      >
                         <Trash2 className="h-4 w-4 text-red-600" />
                       </Button>
                     </div>

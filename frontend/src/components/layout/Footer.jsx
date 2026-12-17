@@ -12,8 +12,8 @@ export default function Footer() {
             <span className="font-serif text-xl font-bold">{BRAND.name}</span>
           </div>
           <p className="text-sm leading-relaxed text-stone-400">
-            Cocina de temporada, fuego lento y una plataforma integral para coordinar salón,
-            comandas, recetas e inventario en tiempo real.
+            Plataforma full-stack para coordinar carta pública, mesas, comandas en cocina,
+            recetas e inventario por roles.
           </p>
         </div>
 

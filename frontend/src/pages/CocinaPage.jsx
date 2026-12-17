@@ -5,12 +5,9 @@ import {
   Clock,
   Flame,
   Moon,
-  Pause,
-  Play,
   RefreshCw,
   RotateCcw,
   Sun,
-  Utensils,
 } from "lucide-react";
 import { getPedidos, updatePedidoEstado } from "../services/pedido.service";
 import { useToast } from "../components/ui/ToastContext";
@@ -173,18 +170,21 @@ export default function CocinaPage() {
               </div>
               <div>
                 <h1
-                  className={`font-serif text-3xl font-bold tracking-tight ${
+                  className={`font-sans text-2xl font-bold tracking-tight sm:text-3xl ${
                     darkMode ? "text-white" : "text-espresso"
                   }`}
                 >
                   Pantalla de Cocina (KDS)
                 </h1>
                 <p
-                  className={`text-xs ${
+                  className={`text-xs tabular-nums ${
                     darkMode ? "text-stone-400" : "text-stone-600"
                   }`}
                 >
-                  Orden FIFO de comandas activas · Actualizado {lastUpdatedLabel}
+                  Orden FIFO · Actualizado {lastUpdatedLabel} · Platos en cola:{" "}
+                  <strong className={darkMode ? "text-stone-200" : "text-espresso"}>
+                    {platosEnCola}
+                  </strong>
                 </p>
               </div>
             </div>
@@ -215,17 +215,13 @@ export default function CocinaPage() {
                   : ""
               }
             >
-              {autoRefresh ? (
-                <>
-                  <Pause className="h-4 w-4 text-emerald-500" />
-                  Auto 10s activo
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4 text-amber-500" />
-                  Auto en pausa
-                </>
-              )}
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  autoRefresh ? "bg-emerald-500" : "bg-stone-400"
+                }`}
+                aria-hidden="true"
+              />
+              {autoRefresh ? "Auto 10s: ON" : "Auto 10s: OFF"}
             </Button>
 
             <Button
@@ -237,53 +233,6 @@ export default function CocinaPage() {
               Actualizar
             </Button>
           </div>
-        </div>
-
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            { label: "Pendientes", value: columnsData.pendiente.length, icon: Clock },
-            {
-              label: "En preparación",
-              value: columnsData.en_preparacion.length,
-              icon: Flame,
-            },
-            {
-              label: "Listos para retirar",
-              value: columnsData.listo.length,
-              icon: CheckCircle2,
-            },
-            { label: "Platos en cola", value: platosEnCola, icon: Utensils },
-          ].map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={stat.label}
-                className={`flex items-center justify-between rounded-xl border p-4 ${
-                  darkMode
-                    ? "border-stone-800 bg-stone-900"
-                    : "border-stone-200/80 bg-white shadow-sm"
-                }`}
-              >
-                <div>
-                  <p
-                    className={`text-xs font-medium ${
-                      darkMode ? "text-stone-400" : "text-stone-500"
-                    }`}
-                  >
-                    {stat.label}
-                  </p>
-                  <p
-                    className={`mt-1 text-2xl font-bold ${
-                      darkMode ? "text-white" : "text-espresso"
-                    }`}
-                  >
-                    {stat.value}
-                  </p>
-                </div>
-                <Icon className="h-5 w-5 text-brand-500" />
-              </div>
-            );
-          })}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -301,7 +250,7 @@ export default function CocinaPage() {
               >
                 <div className="mb-4 flex items-center justify-between">
                   <h2
-                    className={`font-serif text-xl font-bold ${
+                    className={`font-sans text-lg font-bold ${
                       darkMode ? "text-white" : "text-espresso"
                     }`}
                   >
@@ -342,7 +291,7 @@ export default function CocinaPage() {
                                 Comanda #{ticket.pedidoID}
                               </p>
                               <h3
-                                className={`font-serif text-lg font-bold ${
+                                className={`font-sans text-lg font-bold ${
                                   darkMode ? "text-white" : "text-espresso"
                                 }`}
                               >
@@ -356,22 +305,24 @@ export default function CocinaPage() {
                                 Mesero: {ticket.empleado?.nombre || "Staff"}
                               </p>
                             </div>
-                            <Badge tone={urgency} className="gap-1">
+                            <Badge tone={urgency} className="gap-1 tabular-nums">
                               <Clock className="h-3 w-3" />
                               {elapsed}
                             </Badge>
                           </div>
 
-                          <ul className="mt-3 space-y-2">
+                          <ul
+                            className={`mt-3 divide-y ${
+                              darkMode ? "divide-stone-800" : "divide-stone-100"
+                            }`}
+                          >
                             {(ticket.detalles || []).map((det) => (
                               <li
                                 key={det.detalleID}
-                                className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm ${
-                                  darkMode ? "bg-stone-800/80" : "bg-cream"
-                                }`}
+                                className="flex items-center py-1.5 text-sm"
                               >
                                 <span className="font-medium">
-                                  <span className="mr-2 inline-flex h-5 min-w-5 items-center justify-center rounded bg-brand-600 px-1.5 text-xs font-bold text-white">
+                                  <span className="mr-2 inline-flex h-5 min-w-5 items-center justify-center rounded bg-brand-600 px-1.5 text-xs font-bold tabular-nums text-white">
                                     {det.cantidad}x
                                   </span>
                                   {det.platoNombre}

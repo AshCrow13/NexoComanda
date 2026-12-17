@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Flame, KeyRound, Lock, Mail, Sparkles } from "lucide-react";
+import { Flame, KeyRound, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/ToastContext";
 import { BRAND, DEMO_ACCOUNTS } from "../config/brand";
@@ -151,7 +151,7 @@ export default function LoginPage() {
       <div className="lg:col-span-7">
         <Card className="border-brand-200 bg-brand-50/50 p-6 sm:p-8">
           <div className="mb-4 flex items-center gap-2 text-brand-700">
-            <Sparkles className="h-5 w-5" />
+            <ShieldCheck className="h-5 w-5" />
             <h2 className="font-serif text-2xl font-bold text-espresso">
               Cuentas Demo por Rol (Portafolio)
             </h2>

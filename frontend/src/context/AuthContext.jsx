@@ -48,6 +48,8 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     try {
       await logoutRequest();
+    } catch {
+      // Ignorar fallo de red al limpiar la sesión local
     } finally {
       setUser(null);
     }

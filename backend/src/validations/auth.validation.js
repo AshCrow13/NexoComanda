@@ -2,7 +2,7 @@
 import Joi from "joi";
 
 export const loginValidation = Joi.object({
-  email: Joi.string().email().max(120).required().messages({
+  email: Joi.string().trim().email().max(120).required().messages({
     "string.email": "El correo electrónico debe tener un formato válido.",
     "string.empty": "El correo electrónico es obligatorio.",
     "any.required": "El correo electrónico es obligatorio.",

@@ -591,4 +591,49 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       .set("Authorization", `Bearer ${adminToken}`);
     expect(ingAfter.body.data.cantidad).toBe(10);
   });
+
+  it("Pasa mesa reservada a ocupada al crear pedido, bloquea degradar último admin y valida unicidad case-insensitive", async () => {
+    // 1) Mesa reservada -> ocupada al crear pedido
+    const mesaRes = await request(ctx.app)
+      .post("/api/mesa")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ nombre: "Mesa Reservada Test", capacidad: 4, estado: "reservada" });
+    expect(mesaRes.status).toBe(201);
+    const mesaID = mesaRes.body.data.mesaID;
+
+    const dupMesa = await request(ctx.app)
+      .post("/api/mesa")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ nombre: "mesa reservada test", capacidad: 4, estado: "disponible" });
+    expect(dupMesa.status).toBe(409);
+
+    const platosRes = await request(ctx.app).get("/api/plato");
+    const platoDisponible = platosRes.body.data.find((p) => p.disponibilidad);
+
+    const pedRes = await request(ctx.app)
+      .post("/api/pedido")
+      .set("Authorization", `Bearer ${meseroToken}`)
+      .send({ mesaID, items: [{ platoID: platoDisponible.platoID, cantidad: 1 }] });
+    expect(pedRes.status).toBe(201);
+
+    const mesaUpdated = await request(ctx.app)
+      .get(`/api/mesa/${mesaID}`)
+      .set("Authorization", `Bearer ${meseroToken}`);
+    expect(mesaUpdated.status).toBe(200);
+    expect(mesaUpdated.body.data.estado).toBe("ocupada");
+
+    // 2) No permite degradar al único Administrador del sistema
+    const empsRes = await request(ctx.app)
+      .get("/api/empleado?rol=Administrador")
+      .set("Authorization", `Bearer ${adminToken}`);
+    expect(empsRes.status).toBe(200);
+    expect(empsRes.body.data).toHaveLength(1);
+    const adminID = empsRes.body.data[0].empleadoID;
+
+    const downgradeRes = await request(ctx.app)
+      .put(`/api/empleado/${adminID}`)
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ rol: "Mesero" });
+    expect(downgradeRes.status).toBe(400);
+  });
 });

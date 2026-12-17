@@ -124,7 +124,7 @@ export default function EmpleadosPage() {
             onClick={() => setRolFilter(r)}
             className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
               rolFilter === r
-                ? "bg-espresso text-white"
+                ? "bg-brand-600 text-white shadow-sm"
                 : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
             }`}
           >

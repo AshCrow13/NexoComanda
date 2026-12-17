@@ -5,7 +5,7 @@ import { getMesas, updateMesaEstado } from "../services/mesa.service";
 import { getPlatos } from "../services/plato.service";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/ToastContext";
-import { ESTADO_PEDIDO_LABELS, formatCLP } from "../config/brand";
+import { ESTADO_PEDIDO_LABELS, ESTADO_PEDIDO_TONES, formatCLP } from "../config/brand";
 import PageHeader from "../components/ui/PageHeader";
 import Card from "../components/ui/Card";
 import Badge from "../components/ui/Badge";
@@ -17,14 +17,6 @@ const NEXT_STATUS = {
   pendiente: "en_preparacion",
   en_preparacion: "listo",
   listo: "entregado",
-};
-
-const STATUS_TONE = {
-  pendiente: "warning",
-  en_preparacion: "info",
-  listo: "brand",
-  entregado: "success",
-  cancelado: "danger",
 };
 
 export default function PedidosPage() {
@@ -43,6 +35,7 @@ export default function PedidosPage() {
   const [carrito, setCarrito] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
 
   const canCreate = hasRole(["Administrador", "JefeCocina", "Mesero"]);
   const canDelete = hasRole(["Administrador"]);
@@ -171,6 +164,23 @@ export default function PedidosPage() {
     }
   };
 
+  const confirmCancel = async () => {
+    if (!cancelTarget) return;
+    const id = cancelTarget.pedidoID;
+    setCancelTarget(null);
+    await handleAdvanceStatus(id, "cancelado");
+  };
+
+  const mesasConPedidosActivos = useMemo(() => {
+    const active = new Set();
+    for (const p of pedidos) {
+      if (p.mesaID && ["pendiente", "en_preparacion", "listo"].includes(p.estado)) {
+        active.add(p.mesaID);
+      }
+    }
+    return active;
+  }, [pedidos]);
+
   const pedidosFiltrados = useMemo(() => {
     const q = search.trim().toLowerCase();
     return pedidos.filter((p) => {
@@ -286,7 +296,7 @@ export default function PedidosPage() {
                               <Plus className="h-3 w-3" />
                             </button>
                           </div>
-                          <span className="w-20 text-right text-xs font-semibold text-stone-700">
+                          <span className="w-20 text-right text-xs font-semibold tabular-nums text-stone-700">
                             {formatCLP(item.precio * item.cantidad)}
                           </span>
                         </div>
@@ -294,7 +304,7 @@ export default function PedidosPage() {
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold text-espresso">
                       <span>Total estimado</span>
-                      <span className="text-brand-700">{formatCLP(totalEstimado)}</span>
+                      <span className="tabular-nums text-brand-700">{formatCLP(totalEstimado)}</span>
                     </div>
                   </div>
                 )}
@@ -331,7 +341,7 @@ export default function PedidosPage() {
                     onClick={() => setEstadoFiltro(est)}
                     className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
                       estadoFiltro === est
-                        ? "bg-espresso text-white"
+                        ? "bg-brand-600 text-white shadow-sm"
                         : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
                     }`}
                   >
@@ -368,7 +378,7 @@ export default function PedidosPage() {
                           <h3 className="font-serif text-lg font-semibold text-espresso">
                             Pedido #{pedido.pedidoID} · {pedido.mesa?.nombre || "Sin mesa"}
                           </h3>
-                          <Badge tone={STATUS_TONE[pedido.estado] || "neutral"}>
+                          <Badge tone={ESTADO_PEDIDO_TONES[pedido.estado] || "neutral"}>
                             {ESTADO_PEDIDO_LABELS[pedido.estado] || pedido.estado}
                           </Badge>
                         </div>
@@ -377,7 +387,7 @@ export default function PedidosPage() {
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-brand-700">
+                        <p className="text-lg font-bold tabular-nums text-brand-700">
                           {formatCLP(pedido.total)}
                         </p>
                       </div>
@@ -389,7 +399,7 @@ export default function PedidosPage() {
                           <span>
                             {det.cantidad}x {det.platoNombre}
                           </span>
-                          <span className="text-stone-500">{formatCLP(det.subtotal)}</span>
+                          <span className="tabular-nums text-stone-500">{formatCLP(det.subtotal)}</span>
                         </li>
                       ))}
                     </ul>
@@ -413,14 +423,15 @@ export default function PedidosPage() {
                         <Button
                           size="sm"
                           variant="secondary"
-                          onClick={() => handleAdvanceStatus(pedido.pedidoID, "cancelado")}
+                          onClick={() => setCancelTarget(pedido)}
                         >
                           Cancelar
                         </Button>
                       )}
                       {canCreate &&
                         ["entregado", "cancelado"].includes(pedido.estado) &&
-                        pedido.mesa?.estado === "ocupada" && (
+                        pedido.mesa?.estado === "ocupada" &&
+                        !mesasConPedidosActivos.has(pedido.mesaID) && (
                           <Button
                             size="sm"
                             variant="secondary"
@@ -447,6 +458,15 @@ export default function PedidosPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={Boolean(cancelTarget)}
+        onClose={() => setCancelTarget(null)}
+        onConfirm={confirmCancel}
+        title="Cancelar pedido"
+        message={`¿Confirmas cancelar el Pedido #${cancelTarget?.pedidoID}? Se repondrá el stock de ingredientes en inventario.`}
+        confirmLabel="Confirmar cancelación"
+      />
 
       <ConfirmModal
         isOpen={Boolean(deleteTarget)}

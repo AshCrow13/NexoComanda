@@ -162,8 +162,17 @@ export default function InventarioPage() {
                 }`}
               >
                 <div
-                  className="flex items-start justify-between gap-4"
+                  className="flex items-start justify-between gap-4 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
                   onClick={() => setSelected(inv)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelected(inv);
+                    }
+                  }}
                 >
                   <div className="flex items-start gap-3">
                     <div className="rounded-xl bg-brand-50 p-2.5 text-brand-600">
@@ -191,6 +200,7 @@ export default function InventarioPage() {
                             e.stopPropagation();
                             openEdit(inv);
                           }}
+                          aria-label={`Editar ${inv.nombre}`}
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -201,6 +211,7 @@ export default function InventarioPage() {
                             e.stopPropagation();
                             setDeleteTarget(inv);
                           }}
+                          aria-label={`Eliminar ${inv.nombre}`}
                         >
                           <Trash2 className="h-4 w-4 text-red-600" />
                         </Button>

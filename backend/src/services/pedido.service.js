@@ -184,6 +184,9 @@ export async function createPedidoService(data, empleadoID) {
 
         for (const ingID of ingIds) {
           const needed = Number(requiredByIngrediente.get(ingID));
+          if (!Number.isInteger(needed) || needed <= 0) {
+            throw new DomainError(400, "Cantidad de ingrediente inválida para el pedido");
+          }
           const ing = ingMap.get(ingID);
           const updateRes = await manager
             .createQueryBuilder()
@@ -242,7 +245,7 @@ export async function createPedidoService(data, empleadoID) {
       );
 
       await txMesaRepo.update(
-        { mesaID: mesa.mesaID, estado: "disponible" },
+        { mesaID: mesa.mesaID, estado: In(["disponible", "reservada"]) },
         { estado: "ocupada" }
       );
 
@@ -335,6 +338,9 @@ export async function updatePedidoEstadoService(id, nuevoEstado) {
           const ingIds = Array.from(restoreByIngrediente.keys()).sort((a, b) => a - b);
           for (const ingID of ingIds) {
             const qty = Number(restoreByIngrediente.get(ingID));
+            if (!Number.isInteger(qty) || qty <= 0) {
+              throw new DomainError(400, "Cantidad de ingrediente inválida al reponer stock");
+            }
             await manager
               .createQueryBuilder()
               .update(IngredienteSchema)

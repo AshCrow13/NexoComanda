@@ -10,7 +10,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { exportPedidosCsv, getDashboardResumen } from "../services/dashboard.service";
-import { ESTADO_PEDIDO_LABELS, formatCLP } from "../config/brand";
+import { ESTADO_PEDIDO_LABELS, ESTADO_PEDIDO_TONES, formatCLP } from "../config/brand";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui/ToastContext";
 import PageHeader from "../components/ui/PageHeader";
@@ -94,8 +94,8 @@ export default function DashboardPage() {
             <span className="text-sm font-medium">Pedidos Activos</span>
             <ClipboardList className="h-5 w-5 text-brand-600" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-espresso">{resumen.pedidosActivos}</p>
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso">{resumen.pedidosActivos}</p>
+          <p className="mt-1 text-xs tabular-nums text-stone-500">
             De {resumen.totalPedidos} pedidos registrados
           </p>
         </Card>
@@ -105,10 +105,10 @@ export default function DashboardPage() {
             <span className="text-sm font-medium">Mesas Disponibles</span>
             <Armchair className="h-5 w-5 text-emerald-600" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-espresso">
+          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso">
             {resumen.mesasDisponibles} / {resumen.totalMesas}
           </p>
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs tabular-nums text-stone-500">
             {resumen.mesasOcupadas} ocupadas actualmente
           </p>
         </Card>
@@ -118,7 +118,7 @@ export default function DashboardPage() {
             <span className="text-sm font-medium">Platos Activos</span>
             <UtensilsCrossed className="h-5 w-5 text-brand-600" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-espresso">
+          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso">
             {resumen.platosDisponibles} / {resumen.totalPlatos}
           </p>
           <p className="mt-1 text-xs text-stone-500">Disponibles en la carta</p>
@@ -129,10 +129,10 @@ export default function DashboardPage() {
             <span className="text-sm font-medium">Ventas Acumuladas</span>
             <DollarSign className="h-5 w-5 text-emerald-600" />
           </div>
-          <p className="mt-2 text-3xl font-bold text-espresso">
+          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso">
             {formatCLP(resumen.ventasTotales)}
           </p>
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs tabular-nums text-stone-500">
             Ticket promedio: {formatCLP(resumen.ticketPromedio || 0)}
           </p>
         </Card>
@@ -157,7 +157,7 @@ export default function DashboardPage() {
                 <span className="text-stone-700">
                   {ESTADO_PEDIDO_LABELS[estado] || estado}
                 </span>
-                <Badge tone={estado === "pendiente" ? "warning" : "neutral"}>
+                <Badge tone={ESTADO_PEDIDO_TONES[estado] || "neutral"} className="tabular-nums">
                   {count}
                 </Badge>
               </div>
@@ -199,7 +199,7 @@ export default function DashboardPage() {
               to="/ingredientes"
               className="mt-4 inline-block text-xs font-medium text-brand-600 hover:underline"
             >
-              Ir a gestionar ingredientes →
+              Gestionar ingredientes
             </Link>
           )}
         </Card>
