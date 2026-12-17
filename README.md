@@ -1,5 +1,7 @@
 # NexoComanda — Sistema de Gestión Integral para Restaurantes y Cocina
 
+**Idioma / Language:** **Español** | [English](README.en.md)
+
 Aplicación full-stack para la operación diaria de un restaurante: combina una **carta pública interactiva** con un **panel operativo protegido por roles (RBAC)** para administrar mesas, comandas multi-plato, recetas de platos, stock de ingredientes con alertas de reposición, bodegas, proveedores, turnos y equipo.
 
 **Demo en vivo:** [nexocomanda.onrender.com](https://nexocomanda.onrender.com) *(plan gratuito en Render: puede tardar ~30–50 s en despertar tras inactividad; incluye botones de acceso demo en 1 clic en `/login`)*
