@@ -105,13 +105,13 @@ docker compose up --build
 
 ### Opción 2: Modo Demo Instantáneo en Local (sin instalar PostgreSQL)
 
-Ideal para probar el sistema localmente solo con Node.js (usa `sql.js` en memoria con el seed completo):
+Ideal para desarrollar o probar el sistema localmente solo con Node.js (usa `sql.js` en memoria con el seed completo y `ENABLE_DEMO_MODE=true`):
 
 ```bash
-# Terminal 1: Backend en modo demo
+# Terminal 1: Backend en modo local con recarga automática (nodemon + sql.js)
 cd backend
 npm install
-npm run dev:demo
+npm run dev:local
 
 # Terminal 2: Frontend
 cd frontend
@@ -119,16 +119,13 @@ npm install
 npm run dev
 ```
 
+*(Si prefieres iniciar sin `nodemon`, usa `npm run dev:demo` en `backend/`.)*
+
 Abre `http://localhost:5173` en tu navegador.
 
-### Opción 4: Despliegue gratuito en Render (Blueprint 1 clic con `sql.js`)
-
-El repositorio incluye [`render.yaml`](render.yaml) para desplegar frontend + backend como un único Web Service gratuito (`plan: free`) usando `DB_TYPE=sqljs` y `SERVE_FRONTEND=true` (Express sirve `frontend/dist` y `/api`):
-
-1. En Render, crea un **New → Blueprint** y conecta este repositorio.
-2. Render generará automáticamente `ACCESS_TOKEN_SECRET` y levantará la app con el seed demo listo en `/api/health`.
-
 ### Opción 3: Local con PostgreSQL propio
+
+> Requiere una instancia de PostgreSQL 16 en ejecución (`npm run dev` usa `DB_TYPE=postgres` por defecto).
 
 1. Copia los archivos de ejemplo:
    - `backend/.env.example` → `backend/.env` (configura `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `ACCESS_TOKEN_SECRET`).
@@ -138,6 +135,13 @@ El repositorio incluye [`render.yaml`](render.yaml) para desplegar frontend + ba
    cd backend && npm install && npm run dev
    cd frontend && npm install && npm run dev
    ```
+
+### Opción 4: Despliegue gratuito en Render (Blueprint 1 clic con `sql.js`)
+
+El repositorio incluye [`render.yaml`](render.yaml) para desplegar frontend + backend como un único Web Service gratuito (`plan: free`) usando `DB_TYPE=sqljs` y `SERVE_FRONTEND=true` (Express sirve `frontend/dist` y `/api`):
+
+1. En Render, crea un **New → Blueprint** y conecta este repositorio.
+2. Render generará automáticamente `ACCESS_TOKEN_SECRET` y levantará la app con el seed demo listo en `/api/health`.
 
 ---
 

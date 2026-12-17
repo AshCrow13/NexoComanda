@@ -57,9 +57,15 @@ export async function updateMeService(empleadoID, data) {
   }
 
   if (data.passwordNueva) {
-    const isMatch = await comparePassword(data.passwordActual, empleado.password);
+    const isMatch = await comparePassword(
+      data.passwordActual,
+      empleado.password,
+    );
     if (!isMatch) {
-      return [null, { status: 400, message: "La contraseña actual es incorrecta" }];
+      return [
+        null,
+        { status: 400, message: "La contraseña actual es incorrecta" },
+      ];
     }
     empleado.password = await encryptPassword(data.passwordNueva);
   }

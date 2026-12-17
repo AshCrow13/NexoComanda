@@ -30,26 +30,26 @@ router.patch(
   requireRoles(ROLES.MESERO, ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
   validate(mesaEstadoValidation),
-  updateMesaEstado
+  updateMesaEstado,
 );
 router.post(
   "/",
   requireRoles(ROLES.ADMINISTRADOR),
   validate(mesaCreateValidation),
-  createMesa
+  createMesa,
 );
 router.put(
   "/:id",
   requireRoles(ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
   validate(mesaUpdateValidation),
-  updateMesa
+  updateMesa,
 );
 router.delete(
   "/:id",
   requireRoles(ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
-  deleteMesa
+  deleteMesa,
 );
 
 export default router;

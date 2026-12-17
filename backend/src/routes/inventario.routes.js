@@ -23,32 +23,32 @@ router.use(authenticateJwt);
 router.get(
   "/",
   requireRoles(ROLES.CHEF, ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
-  getInventarios
+  getInventarios,
 );
 router.get(
   "/:id",
   requireRoles(ROLES.CHEF, ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
-  getInventarioById
+  getInventarioById,
 );
 router.post(
   "/",
   requireRoles(ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(inventarioCreateValidation),
-  createInventario
+  createInventario,
 );
 router.put(
   "/:id",
   requireRoles(ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
   validate(inventarioUpdateValidation),
-  updateInventario
+  updateInventario,
 );
 router.delete(
   "/:id",
   requireRoles(ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
-  deleteInventario
+  deleteInventario,
 );
 
 export default router;

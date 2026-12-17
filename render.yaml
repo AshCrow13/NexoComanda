@@ -15,6 +15,10 @@ services:
         value: sqljs
       - key: SERVE_FRONTEND
         value: "true"
+      - key: ENABLE_DEMO_MODE
+        value: "true"
+      - key: VITE_DEMO_MODE
+        value: "true"
       - key: COOKIE_SECURE
         value: "true"
       - key: ACCESS_TOKEN_SECRET

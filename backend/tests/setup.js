@@ -6,7 +6,11 @@ import { seedDatabase } from "../src/config/initialSetup.js";
 import { createApp } from "../src/app.js";
 
 export async function createTestContext() {
-  const ds = createDataSource({ type: "sqljs", location: undefined, autoSave: false });
+  const ds = createDataSource({
+    type: "sqljs",
+    location: undefined,
+    autoSave: false,
+  });
   await ds.initialize();
   setDataSource(ds);
   await seedDatabase(ds);
@@ -16,7 +20,9 @@ export async function createTestContext() {
     ds,
     app,
     async loginAs(email, password = "Demo1234!") {
-      const res = await request(app).post("/api/auth/login").send({ email, password });
+      const res = await request(app)
+        .post("/api/auth/login")
+        .send({ email, password });
       return res.body?.data?.token;
     },
     async close() {

@@ -29,7 +29,10 @@ export async function createMesaService(data) {
     .where("LOWER(m.nombre) = LOWER(:nombre)", { nombre: nombreTrim })
     .getOne();
   if (existing) {
-    return [null, { status: 409, message: "Ya existe una mesa con ese nombre" }];
+    return [
+      null,
+      { status: 409, message: "Ya existe una mesa con ese nombre" },
+    ];
   }
   const mesa = repo.create({ ...data, nombre: nombreTrim });
   const saved = await repo.save(mesa);
@@ -50,7 +53,10 @@ export async function updateMesaService(id, data) {
       .where("LOWER(m.nombre) = LOWER(:nombre)", { nombre: nombreTrim })
       .getOne();
     if (existing && existing.mesaID !== id) {
-      return [null, { status: 409, message: "Ya existe otra mesa con ese nombre" }];
+      return [
+        null,
+        { status: 409, message: "Ya existe otra mesa con ese nombre" },
+      ];
     }
     data.nombre = nombreTrim;
   }

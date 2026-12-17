@@ -46,9 +46,17 @@ export async function createProveedor(req, res) {
 
 export async function updateProveedor(req, res) {
   try {
-    const [proveedor, error] = await updateProveedorService(req.params.id, req.body);
+    const [proveedor, error] = await updateProveedorService(
+      req.params.id,
+      req.body,
+    );
     if (error) return handleErrorClient(res, error.status, error.message);
-    return handleSuccess(res, 200, "Proveedor actualizado correctamente", proveedor);
+    return handleSuccess(
+      res,
+      200,
+      "Proveedor actualizado correctamente",
+      proveedor,
+    );
   } catch (error) {
     console.error("Error en updateProveedor:", error);
     return handleErrorServer(res, 500, "Error al actualizar proveedor");
@@ -59,7 +67,12 @@ export async function deleteProveedor(req, res) {
   try {
     const [deleted, error] = await deleteProveedorService(req.params.id);
     if (error) return handleErrorClient(res, error.status, error.message);
-    return handleSuccess(res, 200, "Proveedor eliminado correctamente", deleted);
+    return handleSuccess(
+      res,
+      200,
+      "Proveedor eliminado correctamente",
+      deleted,
+    );
   } catch (error) {
     console.error("Error en deleteProveedor:", error);
     return handleErrorServer(res, 500, "Error al eliminar proveedor");

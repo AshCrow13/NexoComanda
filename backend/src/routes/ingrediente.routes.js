@@ -21,7 +21,7 @@ const router = Router();
 
 router.use(
   authenticateJwt,
-  requireRoles(ROLES.CHEF, ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR)
+  requireRoles(ROLES.CHEF, ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
 );
 
 router.get("/", validate(ingredienteQueryValidation, "query"), getIngredientes);
@@ -31,7 +31,7 @@ router.put(
   "/:id",
   validate(idParamSchema, "params"),
   validate(ingredienteUpdateValidation),
-  updateIngrediente
+  updateIngrediente,
 );
 router.delete("/:id", validate(idParamSchema, "params"), deleteIngrediente);
 

@@ -19,7 +19,9 @@ export const turnoCreateValidation = Joi.object({
   empleadoID: Joi.number().integer().positive().required(),
 }).custom((value, helpers) => {
   if (value.horaFin <= value.horaInicio) {
-    return helpers.message("La hora de fin debe ser posterior a la hora de inicio.");
+    return helpers.message(
+      "La hora de fin debe ser posterior a la hora de inicio.",
+    );
   }
   return value;
 });
@@ -34,6 +36,8 @@ export const turnoUpdateValidation = Joi.object({
 }).min(1);
 
 export const turnoQueryValidation = Joi.object({
-  fecha: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  fecha: Joi.string()
+    .pattern(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   empleadoID: Joi.number().integer().positive().optional(),
 });

@@ -12,7 +12,7 @@ export const pedidoCreateValidation = Joi.object({
       Joi.object({
         platoID: Joi.number().integer().positive().required(),
         cantidad: Joi.number().integer().min(1).max(50).required(),
-      })
+      }),
     )
     .min(1)
     .required()

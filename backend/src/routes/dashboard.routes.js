@@ -18,7 +18,7 @@ router.get(
   "/export/pedidos",
   requireRoles(ROLES.ADMINISTRADOR, ROLES.JEFE_COCINA),
   validate(pedidoQueryValidation, "query"),
-  exportPedidosCsv
+  exportPedidosCsv,
 );
 
 export default router;

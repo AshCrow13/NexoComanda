@@ -14,7 +14,7 @@ async function main() {
       console.log(
         applied.length > 0
           ? `Migraciones aplicadas: ${applied.map((m) => m.name).join(", ")}`
-          : "No hay migraciones pendientes."
+          : "No hay migraciones pendientes.",
       );
     } else if (action === "down") {
       await ds.undoLastMigration();
@@ -24,7 +24,7 @@ async function main() {
       console.log(
         hasPending
           ? "Existen migraciones pendientes por aplicar."
-          : "Todas las migraciones están al día."
+          : "Todas las migraciones están al día.",
       );
     } else {
       console.error(`Acción desconocida: ${action}. Usa: up | down | status`);

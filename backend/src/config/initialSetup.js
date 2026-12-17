@@ -64,7 +64,11 @@ export async function seedDatabase(dataSource = getDataSource()) {
     mesaRepo.create({ nombre: "Mesa 3", capacidad: 4, estado: "disponible" }),
     mesaRepo.create({ nombre: "Mesa 4", capacidad: 6, estado: "disponible" }),
     mesaRepo.create({ nombre: "Mesa 5", capacidad: 4, estado: "reservada" }),
-    mesaRepo.create({ nombre: "Barra Terraza", capacidad: 2, estado: "disponible" }),
+    mesaRepo.create({
+      nombre: "Barra Terraza",
+      capacidad: 2,
+      estado: "disponible",
+    }),
   ]);
 
   const proveedorRepo = dataSource.getRepository(ProveedorSchema);
@@ -116,90 +120,186 @@ export async function seedDatabase(dataSource = getDataSource()) {
 
   const ingredienteRepo = dataSource.getRepository(IngredienteSchema);
   const ingredientes = await ingredienteRepo.save([
-    ingredienteRepo.create({ nombre: "Lomo vetado", cantidad: 28, porcion: 1, unidad: "porciones", stockMinimo: 8, inventarioID: invFrios.inventarioID }),
-    ingredienteRepo.create({ nombre: "Salmón fresco", cantidad: 16, porcion: 1, unidad: "filetes", stockMinimo: 6, inventarioID: invFrios.inventarioID }),
-    ingredienteRepo.create({ nombre: "Pechuga de pollo", cantidad: 22, porcion: 1, unidad: "unidades", stockMinimo: 8, inventarioID: invFrios.inventarioID }),
-    ingredienteRepo.create({ nombre: "Queso provolone", cantidad: 4, porcion: 1, unidad: "unidades", stockMinimo: 6, inventarioID: invFrios.inventarioID }),
-    ingredienteRepo.create({ nombre: "Lechuga hidropónica", cantidad: 18, porcion: 1, unidad: "unidades", stockMinimo: 5, inventarioID: invVerduras.inventarioID }),
-    ingredienteRepo.create({ nombre: "Tomate cherry", cantidad: 25, porcion: 1, unidad: "porciones", stockMinimo: 6, inventarioID: invVerduras.inventarioID }),
-    ingredienteRepo.create({ nombre: "Palta Hass", cantidad: 3, porcion: 1, unidad: "unidades", stockMinimo: 8, inventarioID: invVerduras.inventarioID }),
-    ingredienteRepo.create({ nombre: "Papa nativa", cantidad: 40, porcion: 1, unidad: "porciones", stockMinimo: 10, inventarioID: invVerduras.inventarioID }),
-    ingredienteRepo.create({ nombre: "Arroz arbóreo", cantidad: 20, porcion: 1, unidad: "porciones", stockMinimo: 5, inventarioID: invSecos.inventarioID }),
-    ingredienteRepo.create({ nombre: "Chocolate bitter 70%", cantidad: 15, porcion: 1, unidad: "porciones", stockMinimo: 4, inventarioID: invSecos.inventarioID }),
-    ingredienteRepo.create({ nombre: "Limón sutil", cantidad: 30, porcion: 1, unidad: "unidades", stockMinimo: 8, inventarioID: invVerduras.inventarioID }),
-    ingredienteRepo.create({ nombre: "Agua mineral con gas", cantidad: 36, porcion: 1, unidad: "botellas", stockMinimo: 10, inventarioID: invSecos.inventarioID }),
+    ingredienteRepo.create({
+      nombre: "Lomo vetado",
+      cantidad: 28,
+      porcion: 1,
+      unidad: "porciones",
+      stockMinimo: 8,
+      inventarioID: invFrios.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Salmón fresco",
+      cantidad: 16,
+      porcion: 1,
+      unidad: "filetes",
+      stockMinimo: 6,
+      inventarioID: invFrios.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Pechuga de pollo",
+      cantidad: 22,
+      porcion: 1,
+      unidad: "unidades",
+      stockMinimo: 8,
+      inventarioID: invFrios.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Queso provolone",
+      cantidad: 4,
+      porcion: 1,
+      unidad: "unidades",
+      stockMinimo: 6,
+      inventarioID: invFrios.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Lechuga hidropónica",
+      cantidad: 18,
+      porcion: 1,
+      unidad: "unidades",
+      stockMinimo: 5,
+      inventarioID: invVerduras.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Tomate cherry",
+      cantidad: 25,
+      porcion: 1,
+      unidad: "porciones",
+      stockMinimo: 6,
+      inventarioID: invVerduras.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Palta Hass",
+      cantidad: 3,
+      porcion: 1,
+      unidad: "unidades",
+      stockMinimo: 8,
+      inventarioID: invVerduras.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Papa nativa",
+      cantidad: 40,
+      porcion: 1,
+      unidad: "porciones",
+      stockMinimo: 10,
+      inventarioID: invVerduras.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Arroz arbóreo",
+      cantidad: 20,
+      porcion: 1,
+      unidad: "porciones",
+      stockMinimo: 5,
+      inventarioID: invSecos.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Chocolate bitter 70%",
+      cantidad: 15,
+      porcion: 1,
+      unidad: "porciones",
+      stockMinimo: 4,
+      inventarioID: invSecos.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Limón sutil",
+      cantidad: 30,
+      porcion: 1,
+      unidad: "unidades",
+      stockMinimo: 8,
+      inventarioID: invVerduras.inventarioID,
+    }),
+    ingredienteRepo.create({
+      nombre: "Agua mineral con gas",
+      cantidad: 36,
+      porcion: 1,
+      unidad: "botellas",
+      stockMinimo: 10,
+      inventarioID: invSecos.inventarioID,
+    }),
   ]);
 
-  const byName = Object.fromEntries(ingredientes.map((ing) => [ing.nombre, ing]));
+  const byName = Object.fromEntries(
+    ingredientes.map((ing) => [ing.nombre, ing]),
+  );
 
   const platoRepo = dataSource.getRepository(PlatoSchema);
   const platos = await platoRepo.save([
     platoRepo.create({
       nombre: "Provoleta a la Brasa",
-      descripcion: "Queso provolone fundido al horno de leña con tomates cherry confitados y orégano fresco.",
+      descripcion:
+        "Queso provolone fundido al horno de leña con tomates cherry confitados y orégano fresco.",
       categoria: "entrada",
       precio: 7900,
       disponibilidad: true,
     }),
     platoRepo.create({
       nombre: "Ceviche de Salmón Austral",
-      descripcion: "Cubos de salmón fresco marinados en limón sutil, palta Hass y cilantro.",
+      descripcion:
+        "Cubos de salmón fresco marinados en limón sutil, palta Hass y cilantro.",
       categoria: "entrada",
       precio: 9500,
       disponibilidad: true,
     }),
     platoRepo.create({
       nombre: "Lomo Vetado a la Parrilla",
-      descripcion: "Corte de 320g sellado a la brasa acompañado de papas nativas rústicas al romero.",
+      descripcion:
+        "Corte de 320g sellado a la brasa acompañado de papas nativas rústicas al romero.",
       categoria: "plato_principal",
       precio: 16900,
       disponibilidad: true,
     }),
     platoRepo.create({
       nombre: "Salmón Grillado con Risotto",
-      descripcion: "Filete de salmón sellado sobre cremoso risotto de limón sutil y hierbas.",
+      descripcion:
+        "Filete de salmón sellado sobre cremoso risotto de limón sutil y hierbas.",
       categoria: "plato_principal",
       precio: 15400,
       disponibilidad: true,
     }),
     platoRepo.create({
       nombre: "Pollo Campestre a las Hierbas",
-      descripcion: "Pechuga grillada marinada con limón y acompañada de papas nativas doradas.",
+      descripcion:
+        "Pechuga grillada marinada con limón y acompañada de papas nativas doradas.",
       categoria: "plato_principal",
       precio: 12500,
       disponibilidad: true,
     }),
     platoRepo.create({
       nombre: "Ensalada César de Pollo",
-      descripcion: "Mix de lechuga hidropónica crocante, pechuga grillada y tomates cherry.",
+      descripcion:
+        "Mix de lechuga hidropónica crocante, pechuga grillada y tomates cherry.",
       categoria: "ensalada",
       precio: 8900,
       disponibilidad: true,
     }),
     platoRepo.create({
       nombre: "Ensalada Verde & Palta",
-      descripcion: "Hojas verdes frescas, láminas de palta Hass, tomate cherry y vinagreta cítrica.",
+      descripcion:
+        "Hojas verdes frescas, láminas de palta Hass, tomate cherry y vinagreta cítrica.",
       categoria: "ensalada",
       precio: 7400,
       disponibilidad: true,
     }),
     platoRepo.create({
       nombre: "Volcán de Chocolate 70%",
-      descripcion: "Bizcocho tibio de cacao amargo con centro fundido y crema cítrica.",
+      descripcion:
+        "Bizcocho tibio de cacao amargo con centro fundido y crema cítrica.",
       categoria: "postre",
       precio: 5900,
       disponibilidad: true,
     }),
     platoRepo.create({
       nombre: "Limonada Menta & Jengibre",
-      descripcion: "Bebida artesanal recién preparada con limón sutil y agua gasificada.",
+      descripcion:
+        "Bebida artesanal recién preparada con limón sutil y agua gasificada.",
       categoria: "bebida",
       precio: 3600,
       disponibilidad: true,
     }),
     platoRepo.create({
       nombre: "Agua Mineral Gasificada",
-      descripcion: "Botella individual de 500 ml bien fría con rodaja de limón.",
+      descripcion:
+        "Botella individual de 500 ml bien fría con rodaja de limón.",
       categoria: "bebida",
       precio: 2800,
       disponibilidad: true,
@@ -236,25 +336,51 @@ export async function seedDatabase(dataSource = getDataSource()) {
         platoID: platoByName[platoNombre].platoID,
         ingredienteID: byName[ingNombre].ingredienteID,
         cantidadNecesaria,
-      })
-    )
+      }),
+    ),
   );
 
   const turnoRepo = dataSource.getRepository(TurnoSchema);
   await turnoRepo.save([
-    turnoRepo.create({ fecha: today, horaInicio: "09:00", horaFin: "17:00", empleadoID: admin.empleadoID }),
-    turnoRepo.create({ fecha: today, horaInicio: "10:00", horaFin: "18:00", empleadoID: jefe.empleadoID }),
-    turnoRepo.create({ fecha: today, horaInicio: "12:00", horaFin: "20:00", empleadoID: chef.empleadoID }),
-    turnoRepo.create({ fecha: today, horaInicio: "12:30", horaFin: "21:30", empleadoID: mesero.empleadoID }),
+    turnoRepo.create({
+      fecha: today,
+      horaInicio: "09:00",
+      horaFin: "17:00",
+      empleadoID: admin.empleadoID,
+    }),
+    turnoRepo.create({
+      fecha: today,
+      horaInicio: "10:00",
+      horaFin: "18:00",
+      empleadoID: jefe.empleadoID,
+    }),
+    turnoRepo.create({
+      fecha: today,
+      horaInicio: "12:00",
+      horaFin: "20:00",
+      empleadoID: chef.empleadoID,
+    }),
+    turnoRepo.create({
+      fecha: today,
+      horaInicio: "12:30",
+      horaFin: "21:30",
+      empleadoID: mesero.empleadoID,
+    }),
   ]);
 
   const pedidoRepo = dataSource.getRepository(PedidoSchema);
   const detalleRepo = dataSource.getRepository(PedidoDetalleSchema);
 
-  const crearPedidoEjemplo = async ({ mesa, empleado, estado, notas, items }) => {
+  const crearPedidoEjemplo = async ({
+    mesa,
+    empleado,
+    estado,
+    notas,
+    items,
+  }) => {
     const total = items.reduce(
       (sum, item) => sum + Number(item.plato.precio) * item.cantidad,
-      0
+      0,
     );
     const pedido = await pedidoRepo.save(
       pedidoRepo.create({
@@ -263,7 +389,7 @@ export async function seedDatabase(dataSource = getDataSource()) {
         estado,
         notas,
         total,
-      })
+      }),
     );
     await detalleRepo.save(
       items.map((item) =>
@@ -273,8 +399,8 @@ export async function seedDatabase(dataSource = getDataSource()) {
           cantidad: item.cantidad,
           precioUnitario: Number(item.plato.precio),
           subtotal: Number(item.plato.precio) * item.cantidad,
-        })
-      )
+        }),
+      ),
     );
   };
 

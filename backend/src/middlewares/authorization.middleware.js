@@ -16,7 +16,7 @@ export function requireRoles(...roles) {
         res,
         403,
         "Acceso denegado",
-        `Se requiere uno de los roles: ${roles.join(", ")}.`
+        `Se requiere uno de los roles: ${roles.join(", ")}.`,
       );
     }
 

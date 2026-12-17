@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "dev:demo": "node -e \"process.env.DB_TYPE='sqljs'; import('./src/index.js')\"",
+    "dev:local": "nodemon scripts/dev-local.js",
+    "dev:demo": "node scripts/dev-local.js",
     "lint": "eslint src tests",
     "lint:fix": "eslint src tests --fix",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\"",

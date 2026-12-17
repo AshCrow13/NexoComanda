@@ -105,13 +105,13 @@ docker compose up --build
 
 ### Option 2: Instant Local Demo Mode (no PostgreSQL required)
 
-Ideal for testing locally with Node.js only (uses in-memory `sql.js` with the full seed):
+Ideal for developing or testing locally with Node.js only (uses in-memory `sql.js` with the full seed and `ENABLE_DEMO_MODE=true`):
 
 ```bash
-# Terminal 1: Backend in demo mode
+# Terminal 1: Backend in local mode with auto-reload (nodemon + sql.js)
 cd backend
 npm install
-npm run dev:demo
+npm run dev:local
 
 # Terminal 2: Frontend
 cd frontend
@@ -119,9 +119,13 @@ npm install
 npm run dev
 ```
 
+*(If you prefer running without `nodemon`, use `npm run dev:demo` in `backend/`.)*
+
 Open `http://localhost:5173` in your browser.
 
 ### Option 3: Local with your own PostgreSQL
+
+> Requires a running PostgreSQL 16 instance (`npm run dev` defaults to `DB_TYPE=postgres`).
 
 1. Copy the example environment files:
    - `backend/.env.example` → `backend/.env` (configure `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `ACCESS_TOKEN_SECRET`).

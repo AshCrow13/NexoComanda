@@ -15,7 +15,10 @@ function formatIngrediente(ing) {
     bajoStock: ing.cantidad <= ing.stockMinimo,
     inventarioID: ing.inventarioID,
     inventario: ing.inventario
-      ? { inventarioID: ing.inventario.inventarioID, nombre: ing.inventario.nombre }
+      ? {
+          inventarioID: ing.inventario.inventarioID,
+          nombre: ing.inventario.nombre,
+        }
       : null,
   };
 }
@@ -60,7 +63,10 @@ export async function createIngredienteService(data) {
       .getRepository(InventarioSchema)
       .findOneBy({ inventarioID: data.inventarioID });
     if (!inv) {
-      return [null, { status: 400, message: "El inventario especificado no existe" }];
+      return [
+        null,
+        { status: 400, message: "El inventario especificado no existe" },
+      ];
     }
   }
 
@@ -78,7 +84,10 @@ export async function createIngredienteService(data) {
   if (existing) {
     return [
       null,
-      { status: 409, message: "Ya existe un ingrediente con ese nombre en este inventario" },
+      {
+        status: 409,
+        message: "Ya existe un ingrediente con ese nombre en este inventario",
+      },
     ];
   }
 
@@ -101,13 +110,18 @@ export async function updateIngredienteService(id, data) {
       .getRepository(InventarioSchema)
       .findOneBy({ inventarioID: data.inventarioID });
     if (!inv) {
-      return [null, { status: 400, message: "El inventario especificado no existe" }];
+      return [
+        null,
+        { status: 400, message: "El inventario especificado no existe" },
+      ];
     }
   }
 
   const nextNombre = (data.nombre ?? ingrediente.nombre).trim();
   const nextInventarioID =
-    data.inventarioID !== undefined ? data.inventarioID : ingrediente.inventarioID;
+    data.inventarioID !== undefined
+      ? data.inventarioID
+      : ingrediente.inventarioID;
 
   const dupQb = repo
     .createQueryBuilder("i")
@@ -121,11 +135,17 @@ export async function updateIngredienteService(id, data) {
   if (duplicate && duplicate.ingredienteID !== id) {
     return [
       null,
-      { status: 409, message: "Ya existe otro ingrediente con ese nombre en este inventario" },
+      {
+        status: 409,
+        message: "Ya existe otro ingrediente con ese nombre en este inventario",
+      },
     ];
   }
 
-  repo.merge(ingrediente, data.nombre !== undefined ? { ...data, nombre: nextNombre } : data);
+  repo.merge(
+    ingrediente,
+    data.nombre !== undefined ? { ...data, nombre: nextNombre } : data,
+  );
   await repo.save(ingrediente);
   return getIngredienteByIdService(id);
 }

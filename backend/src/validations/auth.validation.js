@@ -24,5 +24,6 @@ export const updateProfileValidation = Joi.object({
   .min(1)
   .messages({
     "object.min": "Debes enviar al menos un campo para actualizar.",
-    "object.with": "Debes ingresar tu contraseña actual para cambiar la contraseña.",
+    "object.with":
+      "Debes ingresar tu contraseña actual para cambiar la contraseña.",
   });

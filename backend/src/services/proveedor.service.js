@@ -20,9 +20,14 @@ export async function getProveedorByIdService(id) {
 export async function createProveedorService(data) {
   const repo = getDataSource().getRepository(ProveedorSchema);
   if (data.email) {
-    const existing = await repo.findOneBy({ email: data.email.trim().toLowerCase() });
+    const existing = await repo.findOneBy({
+      email: data.email.trim().toLowerCase(),
+    });
     if (existing) {
-      return [null, { status: 409, message: "Ya existe un proveedor con ese correo" }];
+      return [
+        null,
+        { status: 409, message: "Ya existe un proveedor con ese correo" },
+      ];
     }
     data.email = data.email.trim().toLowerCase();
   } else {
@@ -46,7 +51,10 @@ export async function updateProveedorService(id, data) {
       const emailNorm = data.email.trim().toLowerCase();
       const existing = await repo.findOneBy({ email: emailNorm });
       if (existing && existing.proveedorID !== id) {
-        return [null, { status: 409, message: "Ya existe otro proveedor con ese correo" }];
+        return [
+          null,
+          { status: 409, message: "Ya existe otro proveedor con ese correo" },
+        ];
       }
       data.email = emailNorm;
     } else {

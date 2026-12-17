@@ -16,10 +16,19 @@ import {
 export async function getEmpleadosDirectorio(_req, res) {
   try {
     const [empleados] = await getEmpleadosDirectorioService();
-    return handleSuccess(res, 200, "Directorio de empleados obtenido", empleados);
+    return handleSuccess(
+      res,
+      200,
+      "Directorio de empleados obtenido",
+      empleados,
+    );
   } catch (error) {
     console.error("Error en getEmpleadosDirectorio:", error);
-    return handleErrorServer(res, 500, "Error al obtener directorio de empleados");
+    return handleErrorServer(
+      res,
+      500,
+      "Error al obtener directorio de empleados",
+    );
   }
 }
 
@@ -57,9 +66,17 @@ export async function createEmpleado(req, res) {
 
 export async function updateEmpleado(req, res) {
   try {
-    const [empleado, error] = await updateEmpleadoService(req.params.id, req.body);
+    const [empleado, error] = await updateEmpleadoService(
+      req.params.id,
+      req.body,
+    );
     if (error) return handleErrorClient(res, error.status, error.message);
-    return handleSuccess(res, 200, "Empleado actualizado correctamente", empleado);
+    return handleSuccess(
+      res,
+      200,
+      "Empleado actualizado correctamente",
+      empleado,
+    );
   } catch (error) {
     console.error("Error en updateEmpleado:", error);
     return handleErrorServer(res, 500, "Error al actualizar empleado");
@@ -70,7 +87,7 @@ export async function deleteEmpleado(req, res) {
   try {
     const [deleted, error] = await deleteEmpleadoService(
       req.params.id,
-      req.empleado?.empleadoID
+      req.empleado?.empleadoID,
     );
     if (error) return handleErrorClient(res, error.status, error.message);
     return handleSuccess(res, 200, "Empleado eliminado correctamente", deleted);

@@ -37,10 +37,15 @@ export async function createPedido(req, res) {
   try {
     const [pedido, error] = await createPedidoService(
       req.body,
-      req.empleado.empleadoID
+      req.empleado.empleadoID,
     );
     if (error) {
-      return handleErrorClient(res, error.status, error.message, error.details || {});
+      return handleErrorClient(
+        res,
+        error.status,
+        error.message,
+        error.details || {},
+      );
     }
     return handleSuccess(res, 201, "Pedido creado correctamente", pedido);
   } catch (error) {
@@ -53,10 +58,15 @@ export async function updatePedidoEstado(req, res) {
   try {
     const [pedido, error] = await updatePedidoEstadoService(
       req.params.id,
-      req.body.estado
+      req.body.estado,
     );
     if (error) {
-      return handleErrorClient(res, error.status, error.message, error.details || {});
+      return handleErrorClient(
+        res,
+        error.status,
+        error.message,
+        error.details || {},
+      );
     }
     return handleSuccess(res, 200, "Estado de pedido actualizado", pedido);
   } catch (error) {

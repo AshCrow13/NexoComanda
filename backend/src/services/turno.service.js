@@ -48,14 +48,14 @@ export async function getTurnoByIdService(id) {
 
 async function findOverlappingTurno(
   repo,
-  { empleadoID, fecha, horaInicio, horaFin, excludeTurnoID = null }
+  { empleadoID, fecha, horaInicio, horaFin, excludeTurnoID = null },
 ) {
   const sameDayTurnos = await repo.find({ where: { empleadoID, fecha } });
   return sameDayTurnos.find(
     (t) =>
       t.turnoID !== excludeTurnoID &&
       horaInicio < t.horaFin &&
-      horaFin > t.horaInicio
+      horaFin > t.horaInicio,
   );
 }
 
@@ -66,7 +66,10 @@ export async function createTurnoService(data) {
     .findOneBy({ empleadoID: data.empleadoID });
 
   if (!empleado) {
-    return [null, { status: 404, message: "El empleado seleccionado no existe" }];
+    return [
+      null,
+      { status: 404, message: "El empleado seleccionado no existe" },
+    ];
   }
 
   const repo = ds.getRepository(TurnoSchema);
@@ -97,7 +100,13 @@ export async function updateTurnoService(id, data) {
   const nextInicio = data.horaInicio ?? turno.horaInicio;
   const nextFin = data.horaFin ?? turno.horaFin;
   if (nextFin <= nextInicio) {
-    return [null, { status: 400, message: "La hora de fin debe ser posterior a la hora de inicio" }];
+    return [
+      null,
+      {
+        status: 400,
+        message: "La hora de fin debe ser posterior a la hora de inicio",
+      },
+    ];
   }
 
   const nextEmpleadoID = data.empleadoID ?? turno.empleadoID;
@@ -108,7 +117,10 @@ export async function updateTurnoService(id, data) {
       .getRepository(EmpleadoSchema)
       .findOneBy({ empleadoID: data.empleadoID });
     if (!empleado) {
-      return [null, { status: 404, message: "El empleado seleccionado no existe" }];
+      return [
+        null,
+        { status: 404, message: "El empleado seleccionado no existe" },
+      ];
     }
   }
 

@@ -1,6 +1,6 @@
 "use strict";
 import "reflect-metadata";
-import { PORT } from "./config/configEnv.js";
+import { ENABLE_DEMO_MODE, PORT } from "./config/configEnv.js";
 import { BRAND } from "./config/brand.js";
 import { connectDB, getDataSource } from "./config/configDb.js";
 import { seedDatabase } from "./config/initialSetup.js";
@@ -9,11 +9,21 @@ import { createApp } from "./app.js";
 async function startServer() {
   try {
     await connectDB();
-    await seedDatabase();
+    if (ENABLE_DEMO_MODE) {
+      await seedDatabase();
+    } else {
+      console.log(
+        "=> Modo demo desactivado (ENABLE_DEMO_MODE=false): se omite seed inicial.",
+      );
+    }
     const app = createApp();
     const server = app.listen(PORT, () => {
-      console.log(`=> ${BRAND.name} API escuchando en http://localhost:${PORT}/api`);
-      console.log(`=> Documentación Swagger en http://localhost:${PORT}/api/docs`);
+      console.log(
+        `=> ${BRAND.name} API escuchando en http://localhost:${PORT}/api`,
+      );
+      console.log(
+        `=> Documentación Swagger en http://localhost:${PORT}/api/docs`,
+      );
     });
 
     let shuttingDown = false;

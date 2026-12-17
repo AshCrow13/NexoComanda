@@ -27,20 +27,20 @@ router.post(
   "/",
   requireRoles(ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(turnoCreateValidation),
-  createTurno
+  createTurno,
 );
 router.put(
   "/:id",
   requireRoles(ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
   validate(turnoUpdateValidation),
-  updateTurno
+  updateTurno,
 );
 router.delete(
   "/:id",
   requireRoles(ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
-  deleteTurno
+  deleteTurno,
 );
 
 export default router;

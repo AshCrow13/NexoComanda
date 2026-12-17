@@ -25,34 +25,39 @@ router.use(authenticateJwt);
 router.get(
   "/directorio",
   requireRoles(ROLES.ADMINISTRADOR, ROLES.JEFE_COCINA),
-  getEmpleadosDirectorio
+  getEmpleadosDirectorio,
 );
 
-router.get("/", requireRoles(ROLES.ADMINISTRADOR), validate(empleadoQueryValidation, "query"), getEmpleados);
+router.get(
+  "/",
+  requireRoles(ROLES.ADMINISTRADOR),
+  validate(empleadoQueryValidation, "query"),
+  getEmpleados,
+);
 router.get(
   "/:id",
   requireRoles(ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
-  getEmpleadoById
+  getEmpleadoById,
 );
 router.post(
   "/",
   requireRoles(ROLES.ADMINISTRADOR),
   validate(empleadoCreateValidation),
-  createEmpleado
+  createEmpleado,
 );
 router.put(
   "/:id",
   requireRoles(ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
   validate(empleadoUpdateValidation),
-  updateEmpleado
+  updateEmpleado,
 );
 router.delete(
   "/:id",
   requireRoles(ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
-  deleteEmpleado
+  deleteEmpleado,
 );
 
 export default router;

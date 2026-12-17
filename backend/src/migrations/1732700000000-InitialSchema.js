@@ -21,7 +21,12 @@ export class InitialSchema1732700000000 {
             generationStrategy: "increment",
           },
           { name: "nombre", type: "varchar", length: "100", isNullable: false },
-          { name: "contacto", type: "varchar", length: "100", isNullable: true },
+          {
+            name: "contacto",
+            type: "varchar",
+            length: "100",
+            isNullable: true,
+          },
           {
             name: "rol",
             type: "varchar",
@@ -36,7 +41,12 @@ export class InitialSchema1732700000000 {
             isNullable: false,
             isUnique: true,
           },
-          { name: "password", type: "varchar", length: "255", isNullable: false },
+          {
+            name: "password",
+            type: "varchar",
+            length: "255",
+            isNullable: false,
+          },
           {
             name: "createdAt",
             type: tsType,
@@ -51,7 +61,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.createTable(
@@ -66,8 +76,18 @@ export class InitialSchema1732700000000 {
             generationStrategy: "increment",
           },
           { name: "nombre", type: "varchar", length: "100", isNullable: false },
-          { name: "contacto", type: "varchar", length: "100", isNullable: true },
-          { name: "direccion", type: "varchar", length: "255", isNullable: true },
+          {
+            name: "contacto",
+            type: "varchar",
+            length: "100",
+            isNullable: true,
+          },
+          {
+            name: "direccion",
+            type: "varchar",
+            length: "255",
+            isNullable: true,
+          },
           {
             name: "email",
             type: "varchar",
@@ -89,7 +109,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.createTable(
@@ -120,7 +140,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.createTable(
@@ -135,7 +155,12 @@ export class InitialSchema1732700000000 {
             generationStrategy: "increment",
           },
           { name: "fecha", type: "varchar", length: "20", isNullable: false },
-          { name: "horaInicio", type: "varchar", length: "10", isNullable: false },
+          {
+            name: "horaInicio",
+            type: "varchar",
+            length: "10",
+            isNullable: false,
+          },
           { name: "horaFin", type: "varchar", length: "10", isNullable: false },
           { name: "empleadoID", type: "int", isNullable: false },
         ],
@@ -149,7 +174,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.createTable(
@@ -192,7 +217,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.createTable(
@@ -229,7 +254,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.createTable(
@@ -273,7 +298,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.createTable(
@@ -289,7 +314,12 @@ export class InitialSchema1732700000000 {
           },
           { name: "platoID", type: "int", isNullable: false },
           { name: "ingredienteID", type: "int", isNullable: false },
-          { name: "cantidadNecesaria", type: "int", isNullable: false, default: 1 },
+          {
+            name: "cantidadNecesaria",
+            type: "int",
+            isNullable: false,
+            default: 1,
+          },
         ],
         indices: [
           {
@@ -315,7 +345,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.createTable(
@@ -371,7 +401,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.createTable(
@@ -420,7 +450,7 @@ export class InitialSchema1732700000000 {
           },
         ],
       }),
-      true
+      true,
     );
   }
 

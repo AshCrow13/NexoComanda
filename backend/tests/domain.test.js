@@ -24,9 +24,13 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
     expect(allRes.body.data.length).toBeGreaterThanOrEqual(10);
     expect(allRes.body.data[0].ingredientes.length).toBeGreaterThan(0);
 
-    const postresRes = await request(ctx.app).get("/api/plato?categoria=postre");
+    const postresRes = await request(ctx.app).get(
+      "/api/plato?categoria=postre",
+    );
     expect(postresRes.status).toBe(200);
-    expect(postresRes.body.data.every((p) => p.categoria === "postre")).toBe(true);
+    expect(postresRes.body.data.every((p) => p.categoria === "postre")).toBe(
+      true,
+    );
   });
 
   it("POST y PUT /api/plato persisten relaciones de ingredientes atómicamente", async () => {
@@ -90,12 +94,16 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
   it("POST /api/pedido crea pedido multi-plato con total calculado en servidor y actualiza estado", async () => {
     const [platosRes, mesasRes] = await Promise.all([
       request(ctx.app).get("/api/plato"),
-      request(ctx.app).get("/api/mesa").set("Authorization", `Bearer ${meseroToken}`),
+      request(ctx.app)
+        .get("/api/mesa")
+        .set("Authorization", `Bearer ${meseroToken}`),
     ]);
 
     const platoA = platosRes.body.data[0];
     const platoB = platosRes.body.data[1];
-    const mesaDisponible = mesasRes.body.data.find((m) => m.estado === "disponible");
+    const mesaDisponible = mesasRes.body.data.find(
+      (m) => m.estado === "disponible",
+    );
 
     const createRes = await request(ctx.app)
       .post("/api/pedido")
@@ -110,7 +118,9 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       });
 
     expect(createRes.status).toBe(201);
-    const expectedTotal = Number((platoA.precio * 2 + platoB.precio).toFixed(2));
+    const expectedTotal = Number(
+      (platoA.precio * 2 + platoB.precio).toFixed(2),
+    );
     expect(createRes.body.data.total).toBe(expectedTotal);
     expect(createRes.body.data.detalles).toHaveLength(2);
 
@@ -186,7 +196,9 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       .set("Authorization", `Bearer ${meseroToken}`);
     expect(dashRes.status).toBe(200);
     expect(dashRes.body.data.totalMesas).toBeGreaterThanOrEqual(6);
-    expect(dashRes.body.data.ingredientesBajoStock.length).toBeGreaterThanOrEqual(2);
+    expect(
+      dashRes.body.data.ingredientesBajoStock.length,
+    ).toBeGreaterThanOrEqual(2);
     expect(Array.isArray(dashRes.body.data.ventasPorCategoria)).toBe(true);
     expect(Array.isArray(dashRes.body.data.topPlatos)).toBe(true);
     expect(dashRes.body.data.topPlatos.length).toBeGreaterThan(0);
@@ -202,7 +214,9 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       .set("Authorization", `Bearer ${adminToken}`);
     expect(exportOk.status).toBe(200);
     expect(exportOk.headers["content-type"]).toContain("text/csv");
-    expect(exportOk.text).toContain("PedidoID,Fecha,Mesa,Empleado,Estado,Platos,Total,Notas");
+    expect(exportOk.text).toContain(
+      "PedidoID,Fecha,Mesa,Empleado,Estado,Platos,Total,Notas",
+    );
   });
 
   it("Descuenta stock al crear pedido, hace rollback ante stock insuficiente y repone al cancelar", async () => {
@@ -431,17 +445,26 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
     const mesaRes = await request(ctx.app)
       .post("/api/mesa")
       .set("Authorization", `Bearer ${adminToken}`)
-      .send({ nombre: "Mesa Protegida Test", capacidad: 4, estado: "disponible" });
+      .send({
+        nombre: "Mesa Protegida Test",
+        capacidad: 4,
+        estado: "disponible",
+      });
     expect(mesaRes.status).toBe(201);
     const mesaID = mesaRes.body.data.mesaID;
 
     const platosRes = await request(ctx.app).get("/api/plato");
-    const platoSinRestriccion = platosRes.body.data.find((p) => p.disponibilidad);
+    const platoSinRestriccion = platosRes.body.data.find(
+      (p) => p.disponibilidad,
+    );
 
     const pedRes = await request(ctx.app)
       .post("/api/pedido")
       .set("Authorization", `Bearer ${meseroToken}`)
-      .send({ mesaID, items: [{ platoID: platoSinRestriccion.platoID, cantidad: 1 }] });
+      .send({
+        mesaID,
+        items: [{ platoID: platoSinRestriccion.platoID, cantidad: 1 }],
+      });
     expect(pedRes.status).toBe(201);
     const pedidoID = pedRes.body.data.pedidoID;
 
@@ -511,7 +534,9 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
       .set("Authorization", `Bearer ${adminToken}`);
     expect(badTurnoQuery.status).toBe(400);
 
-    const badPlatoQuery = await request(ctx.app).get("/api/plato?categoria=invalida");
+    const badPlatoQuery = await request(ctx.app).get(
+      "/api/plato?categoria=invalida",
+    );
     expect(badPlatoQuery.status).toBe(400);
 
     const badMesaQuery = await request(ctx.app)
@@ -597,14 +622,22 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
     const mesaRes = await request(ctx.app)
       .post("/api/mesa")
       .set("Authorization", `Bearer ${adminToken}`)
-      .send({ nombre: "Mesa Reservada Test", capacidad: 4, estado: "reservada" });
+      .send({
+        nombre: "Mesa Reservada Test",
+        capacidad: 4,
+        estado: "reservada",
+      });
     expect(mesaRes.status).toBe(201);
     const mesaID = mesaRes.body.data.mesaID;
 
     const dupMesa = await request(ctx.app)
       .post("/api/mesa")
       .set("Authorization", `Bearer ${adminToken}`)
-      .send({ nombre: "mesa reservada test", capacidad: 4, estado: "disponible" });
+      .send({
+        nombre: "mesa reservada test",
+        capacidad: 4,
+        estado: "disponible",
+      });
     expect(dupMesa.status).toBe(409);
 
     const platosRes = await request(ctx.app).get("/api/plato");
@@ -613,7 +646,10 @@ describe("Módulos de Dominio (Platos, Ingredientes, Pedidos, Proveedores, Turno
     const pedRes = await request(ctx.app)
       .post("/api/pedido")
       .set("Authorization", `Bearer ${meseroToken}`)
-      .send({ mesaID, items: [{ platoID: platoDisponible.platoID, cantidad: 1 }] });
+      .send({
+        mesaID,
+        items: [{ platoID: platoDisponible.platoID, cantidad: 1 }],
+      });
     expect(pedRes.status).toBe(201);
 
     const mesaUpdated = await request(ctx.app)

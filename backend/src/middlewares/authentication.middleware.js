@@ -20,7 +20,7 @@ export async function authenticateJwt(req, res, next) {
         res,
         401,
         "No tienes permiso para acceder a este recurso",
-        { info: "Token ausente" }
+        { info: "Token ausente" },
       );
     }
 
@@ -35,7 +35,7 @@ export async function authenticateJwt(req, res, next) {
         res,
         401,
         "No tienes permiso para acceder a este recurso",
-        { info: "Usuario no encontrado" }
+        { info: "Usuario no encontrado" },
       );
     }
 
@@ -46,7 +46,7 @@ export async function authenticateJwt(req, res, next) {
       res,
       401,
       "No tienes permiso para acceder a este recurso",
-      { info: "Token inválido o expirado" }
+      { info: "Token inválido o expirado" },
     );
   }
 }

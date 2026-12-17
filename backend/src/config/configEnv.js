@@ -26,16 +26,25 @@ export const DB_NAME = process.env.DB_NAME || "nexocomanda";
 export const SQLJS_PATH = process.env.SQLJS_PATH || "";
 export const SERVE_FRONTEND = process.env.SERVE_FRONTEND === "true";
 export const FRONTEND_DIST_DIR =
-  process.env.FRONTEND_DIST_DIR || path.resolve(_dirname, "../../../frontend/dist");
+  process.env.FRONTEND_DIST_DIR ||
+  path.resolve(_dirname, "../../../frontend/dist");
 export const RENDER_EXTERNAL_URL = process.env.RENDER_EXTERNAL_URL || "";
+export const ENABLE_DEMO_MODE =
+  process.env.ENABLE_DEMO_MODE !== undefined
+    ? process.env.ENABLE_DEMO_MODE === "true"
+    : NODE_ENV !== "production";
 
 let jwtSecret = process.env.ACCESS_TOKEN_SECRET;
 if (!jwtSecret) {
   if (NODE_ENV === "production") {
-    throw new Error("ACCESS_TOKEN_SECRET es obligatorio en entorno de producción");
+    throw new Error(
+      "ACCESS_TOKEN_SECRET es obligatorio en entorno de producción",
+    );
   }
   if (NODE_ENV !== "test") {
-    console.warn("[configEnv] Usando secreto JWT de desarrollo por defecto. Configura ACCESS_TOKEN_SECRET en .env.");
+    console.warn(
+      "[configEnv] Usando secreto JWT de desarrollo por defecto. Configura ACCESS_TOKEN_SECRET en .env.",
+    );
   }
   jwtSecret = "nexocomanda-dev-secret-change-in-production";
 }

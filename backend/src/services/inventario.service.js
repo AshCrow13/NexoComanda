@@ -58,7 +58,10 @@ export async function createInventarioService(data, currentEmpleadoID) {
       .getRepository(ProveedorSchema)
       .findOneBy({ proveedorID: data.proveedorID });
     if (!prov) {
-      return [null, { status: 400, message: "El proveedor especificado no existe" }];
+      return [
+        null,
+        { status: 400, message: "El proveedor especificado no existe" },
+      ];
     }
   }
 
@@ -67,7 +70,10 @@ export async function createInventarioService(data, currentEmpleadoID) {
       .getRepository(EmpleadoSchema)
       .findOneBy({ empleadoID: data.empleadoID });
     if (!emp) {
-      return [null, { status: 400, message: "El empleado especificado no existe" }];
+      return [
+        null,
+        { status: 400, message: "El empleado especificado no existe" },
+      ];
     }
   }
 
@@ -92,7 +98,10 @@ export async function updateInventarioService(id, data) {
       .getRepository(ProveedorSchema)
       .findOneBy({ proveedorID: data.proveedorID });
     if (!prov) {
-      return [null, { status: 400, message: "El proveedor especificado no existe" }];
+      return [
+        null,
+        { status: 400, message: "El proveedor especificado no existe" },
+      ];
     }
   }
 
@@ -101,7 +110,10 @@ export async function updateInventarioService(id, data) {
       .getRepository(EmpleadoSchema)
       .findOneBy({ empleadoID: data.empleadoID });
     if (!emp) {
-      return [null, { status: 400, message: "El empleado especificado no existe" }];
+      return [
+        null,
+        { status: 400, message: "El empleado especificado no existe" },
+      ];
     }
   }
 

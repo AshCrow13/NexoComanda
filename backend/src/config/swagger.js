@@ -14,7 +14,10 @@ export const swaggerSpec = {
     { name: "Auth", description: "Autenticación y sesión actual" },
     { name: "Dashboard", description: "Métricas operativas agregadas" },
     { name: "Platos", description: "Carta pública y recetas de platos" },
-    { name: "Pedidos", description: "Comandas multi-plato y estados de cocina" },
+    {
+      name: "Pedidos",
+      description: "Comandas multi-plato y estados de cocina",
+    },
     { name: "Mesas", description: "Control de mesas del salón" },
     { name: "Ingredientes", description: "Stock de ingredientes y alertas" },
     { name: "Inventario", description: "Bodegas y registros de inventario" },
@@ -56,7 +59,10 @@ export const swaggerSpec = {
                 type: "object",
                 required: ["email", "password"],
                 properties: {
-                  email: { type: "string", example: `admin@${BRAND.emailDomain}` },
+                  email: {
+                    type: "string",
+                    example: `admin@${BRAND.emailDomain}`,
+                  },
                   password: { type: "string", example: "Demo1234!" },
                 },
               },
@@ -88,7 +94,8 @@ export const swaggerSpec = {
       },
       patch: {
         tags: ["Auth"],
-        summary: "Actualiza nombre, contacto o contraseña del empleado autenticado",
+        summary:
+          "Actualiza nombre, contacto o contraseña del empleado autenticado",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
         requestBody: {
           required: true,
@@ -108,7 +115,9 @@ export const swaggerSpec = {
         },
         responses: {
           200: { description: "Perfil actualizado" },
-          400: { description: "Contraseña actual incorrecta o datos inválidos" },
+          400: {
+            description: "Contraseña actual incorrecta o datos inválidos",
+          },
           401: { description: "No autenticado" },
         },
       },
@@ -116,7 +125,8 @@ export const swaggerSpec = {
     "/dashboard/resumen": {
       get: {
         tags: ["Dashboard"],
-        summary: "Resumen de KPIs operativos, ventas por categoría y top platos",
+        summary:
+          "Resumen de KPIs operativos, ventas por categoría y top platos",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
         responses: { 200: { description: "Métricas operativas" } },
       },
@@ -124,9 +134,12 @@ export const swaggerSpec = {
     "/dashboard/export/pedidos": {
       get: {
         tags: ["Dashboard"],
-        summary: "Exporta el historial de pedidos en formato CSV (Admin / JefeCocina)",
+        summary:
+          "Exporta el historial de pedidos en formato CSV (Admin / JefeCocina)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "estado", in: "query", schema: { type: "string" } }],
+        parameters: [
+          { name: "estado", in: "query", schema: { type: "string" } },
+        ],
         responses: {
           200: { description: "Archivo CSV UTF-8" },
           403: { description: "Acceso denegado" },
@@ -154,21 +167,45 @@ export const swaggerSpec = {
       get: {
         tags: ["Platos"],
         summary: "Obtiene un plato por ID",
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Plato encontrado" }, 404: { description: "No encontrado" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Plato encontrado" },
+          404: { description: "No encontrado" },
+        },
       },
       put: {
         tags: ["Platos"],
         summary: "Actualiza un plato y sus ingredientes",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Plato actualizado" } },
       },
       delete: {
         tags: ["Platos"],
         summary: "Elimina un plato",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Plato eliminado" } },
       },
     },
@@ -179,14 +216,23 @@ export const swaggerSpec = {
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
         parameters: [
           { name: "estado", in: "query", schema: { type: "string" } },
-          { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 200 } },
-          { name: "offset", in: "query", schema: { type: "integer", minimum: 0 } },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", minimum: 1, maximum: 200 },
+          },
+          {
+            name: "offset",
+            in: "query",
+            schema: { type: "integer", minimum: 0 },
+          },
         ],
         responses: { 200: { description: "Lista de pedidos" } },
       },
       post: {
         tags: ["Pedidos"],
-        summary: "Crea un pedido multi-plato calculando el total en el servidor",
+        summary:
+          "Crea un pedido multi-plato calculando el total en el servidor",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
         requestBody: {
           required: true,
@@ -224,14 +270,31 @@ export const swaggerSpec = {
         tags: ["Pedidos"],
         summary: "Obtiene un pedido por ID",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Pedido encontrado" }, 404: { description: "No encontrado" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Pedido encontrado" },
+          404: { description: "No encontrado" },
+        },
       },
       delete: {
         tags: ["Pedidos"],
         summary: "Elimina un pedido entregado o cancelado (Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: {
           200: { description: "Pedido eliminado" },
           400: { description: "No se puede eliminar un pedido activo" },
@@ -241,9 +304,17 @@ export const swaggerSpec = {
     "/pedido/{id}/estado": {
       patch: {
         tags: ["Pedidos"],
-        summary: "Actualiza el estado de un pedido (repone stock si se cancela)",
+        summary:
+          "Actualiza el estado de un pedido (repone stock si se cancela)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: {
           200: { description: "Estado actualizado" },
           400: { description: "Transición de estado inválida" },
@@ -255,7 +326,9 @@ export const swaggerSpec = {
         tags: ["Mesas"],
         summary: "Lista las mesas del restaurante",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "estado", in: "query", schema: { type: "string" } }],
+        parameters: [
+          { name: "estado", in: "query", schema: { type: "string" } },
+        ],
         responses: { 200: { description: "Lista de mesas" } },
       },
       post: {
@@ -270,22 +343,49 @@ export const swaggerSpec = {
         tags: ["Mesas"],
         summary: "Obtiene una mesa por ID",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Mesa encontrada" }, 404: { description: "No encontrada" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Mesa encontrada" },
+          404: { description: "No encontrada" },
+        },
       },
       put: {
         tags: ["Mesas"],
         summary: "Actualiza una mesa (Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Mesa actualizada" } },
       },
       delete: {
         tags: ["Mesas"],
         summary: "Elimina una mesa sin pedidos activos (Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Mesa eliminada" }, 409: { description: "Tiene pedidos activos" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Mesa eliminada" },
+          409: { description: "Tiene pedidos activos" },
+        },
       },
     },
     "/mesa/{id}/estado": {
@@ -293,7 +393,14 @@ export const swaggerSpec = {
         tags: ["Mesas"],
         summary: "Cambia el estado de una mesa",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Estado actualizado" } },
       },
     },
@@ -320,22 +427,49 @@ export const swaggerSpec = {
         tags: ["Ingredientes"],
         summary: "Obtiene un ingrediente por ID",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Ingrediente encontrado" }, 404: { description: "No encontrado" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Ingrediente encontrado" },
+          404: { description: "No encontrado" },
+        },
       },
       put: {
         tags: ["Ingredientes"],
         summary: "Actualiza un ingrediente",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Ingrediente actualizado" } },
       },
       delete: {
         tags: ["Ingredientes"],
         summary: "Elimina un ingrediente si no está asociado a recetas",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Ingrediente eliminado" }, 409: { description: "Usado en recetas" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Ingrediente eliminado" },
+          409: { description: "Usado en recetas" },
+        },
       },
     },
     "/inventario": {
@@ -347,7 +481,8 @@ export const swaggerSpec = {
       },
       post: {
         tags: ["Inventario"],
-        summary: "Crea una bodega o registro de inventario (JefeCocina / Administrador)",
+        summary:
+          "Crea una bodega o registro de inventario (JefeCocina / Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
         responses: { 201: { description: "Inventario creado" } },
       },
@@ -357,21 +492,45 @@ export const swaggerSpec = {
         tags: ["Inventario"],
         summary: "Obtiene un inventario por ID",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Inventario encontrado" }, 404: { description: "No encontrado" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Inventario encontrado" },
+          404: { description: "No encontrado" },
+        },
       },
       put: {
         tags: ["Inventario"],
         summary: "Actualiza un inventario (JefeCocina / Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Inventario actualizado" } },
       },
       delete: {
         tags: ["Inventario"],
         summary: "Elimina un inventario (JefeCocina / Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Inventario eliminado" } },
       },
     },
@@ -394,28 +553,53 @@ export const swaggerSpec = {
         tags: ["Proveedores"],
         summary: "Obtiene un proveedor por ID",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Proveedor encontrado" }, 404: { description: "No encontrado" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Proveedor encontrado" },
+          404: { description: "No encontrado" },
+        },
       },
       put: {
         tags: ["Proveedores"],
         summary: "Actualiza un proveedor (Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Proveedor actualizado" } },
       },
       delete: {
         tags: ["Proveedores"],
         summary: "Elimina un proveedor (Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Proveedor eliminado" } },
       },
     },
     "/empleado/directorio": {
       get: {
         tags: ["Empleados"],
-        summary: "Directorio básico de personal para turnos (Admin / JefeCocina)",
+        summary:
+          "Directorio básico de personal para turnos (Admin / JefeCocina)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
         responses: { 200: { description: "Lista de nombres, IDs y roles" } },
       },
@@ -440,21 +624,45 @@ export const swaggerSpec = {
         tags: ["Empleados"],
         summary: "Obtiene un empleado por ID (Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Empleado encontrado" }, 404: { description: "No encontrado" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Empleado encontrado" },
+          404: { description: "No encontrado" },
+        },
       },
       put: {
         tags: ["Empleados"],
         summary: "Actualiza un empleado (Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Empleado actualizado" } },
       },
       delete: {
         tags: ["Empleados"],
         summary: "Elimina un empleado (Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Empleado eliminado" } },
       },
     },
@@ -464,16 +672,24 @@ export const swaggerSpec = {
         summary: "Lista turnos del equipo",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
         parameters: [
-          { name: "fecha", in: "query", schema: { type: "string", format: "date" } },
+          {
+            name: "fecha",
+            in: "query",
+            schema: { type: "string", format: "date" },
+          },
           { name: "empleadoID", in: "query", schema: { type: "integer" } },
         ],
         responses: { 200: { description: "Lista de turnos" } },
       },
       post: {
         tags: ["Turnos"],
-        summary: "Programa un turno validando solapamientos (JefeCocina / Administrador)",
+        summary:
+          "Programa un turno validando solapamientos (JefeCocina / Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        responses: { 201: { description: "Turno creado" }, 409: { description: "Turno solapado" } },
+        responses: {
+          201: { description: "Turno creado" },
+          409: { description: "Turno solapado" },
+        },
       },
     },
     "/turno/{id}": {
@@ -481,21 +697,48 @@ export const swaggerSpec = {
         tags: ["Turnos"],
         summary: "Obtiene un turno por ID",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Turno encontrado" }, 404: { description: "No encontrado" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Turno encontrado" },
+          404: { description: "No encontrado" },
+        },
       },
       put: {
         tags: ["Turnos"],
         summary: "Actualiza un turno (JefeCocina / Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
-        responses: { 200: { description: "Turno actualizado" }, 409: { description: "Turno solapado" } },
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
+        responses: {
+          200: { description: "Turno actualizado" },
+          409: { description: "Turno solapado" },
+        },
       },
       delete: {
         tags: ["Turnos"],
         summary: "Elimina un turno (JefeCocina / Administrador)",
         security: [{ bearerAuth: [] }, { cookieAuth: [] }],
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "integer" } }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+          },
+        ],
         responses: { 200: { description: "Turno eliminado" } },
       },
     },

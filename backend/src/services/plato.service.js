@@ -65,13 +65,26 @@ export async function createPlatoService(data) {
     .where("LOWER(p.nombre) = LOWER(:nombre)", { nombre: nombreTrim })
     .getOne();
   if (existing) {
-    return [null, { status: 409, message: "Ya existe un plato con ese nombre" }];
+    return [
+      null,
+      { status: 409, message: "Ya existe un plato con ese nombre" },
+    ];
   }
 
-  const uniqueIds = [...new Set(data.ingredientes.map((item) => item.ingredienteID))];
-  const foundIngredientes = await ingredienteRepo.findBy({ ingredienteID: In(uniqueIds) });
+  const uniqueIds = [
+    ...new Set(data.ingredientes.map((item) => item.ingredienteID)),
+  ];
+  const foundIngredientes = await ingredienteRepo.findBy({
+    ingredienteID: In(uniqueIds),
+  });
   if (foundIngredientes.length !== uniqueIds.length) {
-    return [null, { status: 400, message: "Uno o más ingredientes seleccionados no existen" }];
+    return [
+      null,
+      {
+        status: 400,
+        message: "Uno o más ingredientes seleccionados no existen",
+      },
+    ];
   }
 
   const savedId = await ds.transaction(async (manager) => {
@@ -85,7 +98,7 @@ export async function createPlatoService(data) {
         categoria: data.categoria || "plato_principal",
         precio: data.precio,
         disponibilidad: data.disponibilidad ?? true,
-      })
+      }),
     );
 
     const uniqueMap = new Map();
@@ -99,7 +112,7 @@ export async function createPlatoService(data) {
           platoID: plato.platoID,
           ingredienteID,
           cantidadNecesaria,
-        })
+        }),
     );
     await txRelRepo.save(relations);
     return plato.platoID;
@@ -125,16 +138,29 @@ export async function updatePlatoService(id, data) {
       .where("LOWER(p.nombre) = LOWER(:nombre)", { nombre: nombreTrim })
       .getOne();
     if (existing && existing.platoID !== id) {
-      return [null, { status: 409, message: "Ya existe otro plato con ese nombre" }];
+      return [
+        null,
+        { status: 409, message: "Ya existe otro plato con ese nombre" },
+      ];
     }
     data.nombre = nombreTrim;
   }
 
   if (data.ingredientes) {
-    const uniqueIds = [...new Set(data.ingredientes.map((item) => item.ingredienteID))];
-    const foundIngredientes = await ingredienteRepo.findBy({ ingredienteID: In(uniqueIds) });
+    const uniqueIds = [
+      ...new Set(data.ingredientes.map((item) => item.ingredienteID)),
+    ];
+    const foundIngredientes = await ingredienteRepo.findBy({
+      ingredienteID: In(uniqueIds),
+    });
     if (foundIngredientes.length !== uniqueIds.length) {
-      return [null, { status: 400, message: "Uno o más ingredientes seleccionados no existen" }];
+      return [
+        null,
+        {
+          status: 400,
+          message: "Uno o más ingredientes seleccionados no existen",
+        },
+      ];
     }
   }
 
@@ -158,7 +184,7 @@ export async function updatePlatoService(id, data) {
             platoID: id,
             ingredienteID,
             cantidadNecesaria,
-          })
+          }),
       );
       await txRelRepo.save(relations);
     }
@@ -183,7 +209,8 @@ export async function deletePlatoService(id) {
       null,
       {
         status: 409,
-        message: "No se puede eliminar el plato porque tiene pedidos asociados. Puedes marcarlo como no disponible.",
+        message:
+          "No se puede eliminar el plato porque tiene pedidos asociados. Puedes marcarlo como no disponible.",
       },
     ];
   }

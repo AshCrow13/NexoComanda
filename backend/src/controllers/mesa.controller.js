@@ -58,7 +58,10 @@ export async function updateMesa(req, res) {
 
 export async function updateMesaEstado(req, res) {
   try {
-    const [mesa, error] = await updateMesaEstadoService(req.params.id, req.body.estado);
+    const [mesa, error] = await updateMesaEstadoService(
+      req.params.id,
+      req.body.estado,
+    );
     if (error) return handleErrorClient(res, error.status, error.message);
     return handleSuccess(res, 200, "Estado de mesa actualizado", mesa);
   } catch (error) {

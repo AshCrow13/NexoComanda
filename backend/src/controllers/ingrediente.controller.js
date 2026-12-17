@@ -37,7 +37,12 @@ export async function createIngrediente(req, res) {
   try {
     const [ingrediente, error] = await createIngredienteService(req.body);
     if (error) return handleErrorClient(res, error.status, error.message);
-    return handleSuccess(res, 201, "Ingrediente creado correctamente", ingrediente);
+    return handleSuccess(
+      res,
+      201,
+      "Ingrediente creado correctamente",
+      ingrediente,
+    );
   } catch (error) {
     console.error("Error en createIngrediente:", error);
     return handleErrorServer(res, 500, "Error al crear ingrediente");
@@ -48,10 +53,15 @@ export async function updateIngrediente(req, res) {
   try {
     const [ingrediente, error] = await updateIngredienteService(
       req.params.id,
-      req.body
+      req.body,
     );
     if (error) return handleErrorClient(res, error.status, error.message);
-    return handleSuccess(res, 200, "Ingrediente actualizado correctamente", ingrediente);
+    return handleSuccess(
+      res,
+      200,
+      "Ingrediente actualizado correctamente",
+      ingrediente,
+    );
   } catch (error) {
     console.error("Error en updateIngrediente:", error);
     return handleErrorServer(res, 500, "Error al actualizar ingrediente");
@@ -62,7 +72,12 @@ export async function deleteIngrediente(req, res) {
   try {
     const [deleted, error] = await deleteIngredienteService(req.params.id);
     if (error) return handleErrorClient(res, error.status, error.message);
-    return handleSuccess(res, 200, "Ingrediente eliminado correctamente", deleted);
+    return handleSuccess(
+      res,
+      200,
+      "Ingrediente eliminado correctamente",
+      deleted,
+    );
   } catch (error) {
     console.error("Error en deleteIngrediente:", error);
     return handleErrorServer(res, 500, "Error al eliminar ingrediente");

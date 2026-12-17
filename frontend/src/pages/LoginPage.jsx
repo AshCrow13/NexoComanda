@@ -20,6 +20,10 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   const redirectTo = location.state?.from?.pathname || "/dashboard";
+  const isDemoMode =
+    import.meta.env.VITE_DEMO_MODE !== undefined
+      ? import.meta.env.VITE_DEMO_MODE === "true"
+      : import.meta.env.DEV;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -59,8 +63,14 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12">
-      <div className="lg:col-span-5">
+    <div
+      className={
+        isDemoMode
+          ? "mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12"
+          : "mx-auto flex max-w-6xl justify-center px-4 py-12 sm:px-6"
+      }
+    >
+      <div className={isDemoMode ? "lg:col-span-5" : "w-full max-w-md"}>
         <Card className="p-6 sm:p-8">
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white">
@@ -148,61 +158,63 @@ export default function LoginPage() {
         </Card>
       </div>
 
-      <div className="lg:col-span-7">
-        <Card className="border-brand-200 bg-brand-50/50 p-6 sm:p-8 dark:border-brand-500/30 dark:bg-stone-900">
-          <div className="mb-4 flex items-center gap-2 text-brand-700 dark:text-brand-400">
-            <ShieldCheck className="h-5 w-5" />
-            <h2 className="font-serif text-2xl font-bold text-espresso dark:text-stone-100">
-              Cuentas Demo por Rol (Portafolio)
-            </h2>
-          </div>
-          <p className="mb-5 text-sm text-stone-600 dark:text-stone-400">
-            Prueba el control de acceso basado en roles (RBAC) completando el formulario o
-            entrando directamente con cualquiera de los perfiles precargados. Contraseña común:{" "}
-            <code className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-espresso dark:bg-stone-800 dark:text-stone-100">
-              Demo1234!
-            </code>
-          </p>
+      {isDemoMode && (
+        <div className="lg:col-span-7">
+          <Card className="border-brand-200 bg-brand-50/50 p-6 sm:p-8 dark:border-brand-500/30 dark:bg-stone-900">
+            <div className="mb-4 flex items-center gap-2 text-brand-700 dark:text-brand-400">
+              <ShieldCheck className="h-5 w-5" />
+              <h2 className="font-serif text-2xl font-bold text-espresso dark:text-stone-100">
+                Cuentas Demo por Rol (Portafolio)
+              </h2>
+            </div>
+            <p className="mb-5 text-sm text-stone-600 dark:text-stone-400">
+              Prueba el control de acceso basado en roles (RBAC) completando el formulario o
+              entrando directamente con cualquiera de los perfiles precargados. Contraseña común:{" "}
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-espresso dark:bg-stone-800 dark:text-stone-100">
+                Demo1234!
+              </code>
+            </p>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {DEMO_ACCOUNTS.map((account) => (
-              <div
-                key={account.email}
-                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-800/60"
-              >
-                <div>
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="font-medium text-espresso dark:text-stone-100">{account.nombre}</span>
-                    <Badge tone="brand">{account.rol}</Badge>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {DEMO_ACCOUNTS.map((account) => (
+                <div
+                  key={account.email}
+                  className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-800/60"
+                >
+                  <div>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="font-medium text-espresso dark:text-stone-100">{account.nombre}</span>
+                      <Badge tone="brand">{account.rol}</Badge>
+                    </div>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">{account.email}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+                      {account.descripcion}
+                    </p>
                   </div>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">{account.email}</p>
-                  <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
-                    {account.descripcion}
-                  </p>
+                  <div className="mt-4 flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="flex-1"
+                      onClick={() => handleDemoFill(account)}
+                    >
+                      Rellenar
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="flex-1"
+                      disabled={submitting}
+                      onClick={() => handleDemoInstantLogin(account)}
+                    >
+                      Entrar
+                    </Button>
+                  </div>
                 </div>
-                <div className="mt-4 flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="flex-1"
-                    onClick={() => handleDemoFill(account)}
-                  >
-                    Rellenar
-                  </Button>
-                  <Button
-                    size="sm"
-                    className="flex-1"
-                    disabled={submitting}
-                    onClick={() => handleDemoInstantLogin(account)}
-                  >
-                    Entrar
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

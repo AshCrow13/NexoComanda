@@ -27,20 +27,25 @@ router.post(
   "/",
   requireRoles(ROLES.MESERO, ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(pedidoCreateValidation),
-  createPedido
+  createPedido,
 );
 router.patch(
   "/:id/estado",
-  requireRoles(ROLES.MESERO, ROLES.CHEF, ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
+  requireRoles(
+    ROLES.MESERO,
+    ROLES.CHEF,
+    ROLES.JEFE_COCINA,
+    ROLES.ADMINISTRADOR,
+  ),
   validate(idParamSchema, "params"),
   validate(pedidoEstadoValidation),
-  updatePedidoEstado
+  updatePedidoEstado,
 );
 router.delete(
   "/:id",
   requireRoles(ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
-  deletePedido
+  deletePedido,
 );
 
 export default router;

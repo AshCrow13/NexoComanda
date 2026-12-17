@@ -29,7 +29,7 @@ router.post(
   authenticateJwt,
   requireRoles(ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(platoCreateValidation),
-  createPlato
+  createPlato,
 );
 router.put(
   "/:id",
@@ -37,14 +37,14 @@ router.put(
   requireRoles(ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
   validate(platoUpdateValidation),
-  updatePlato
+  updatePlato,
 );
 router.delete(
   "/:id",
   authenticateJwt,
   requireRoles(ROLES.JEFE_COCINA, ROLES.ADMINISTRADOR),
   validate(idParamSchema, "params"),
-  deletePlato
+  deletePlato,
 );
 
 export default router;

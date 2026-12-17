@@ -32,7 +32,11 @@ function formatPedido(pedido) {
     notas: pedido.notas || "",
     mesaID: pedido.mesaID,
     mesa: pedido.mesa
-      ? { mesaID: pedido.mesa.mesaID, nombre: pedido.mesa.nombre, estado: pedido.mesa.estado }
+      ? {
+          mesaID: pedido.mesa.mesaID,
+          nombre: pedido.mesa.nombre,
+          estado: pedido.mesa.estado,
+        }
       : null,
     empleadoID: pedido.empleadoID,
     empleado: pedido.empleado
@@ -105,7 +109,10 @@ export async function createPedidoService(data, empleadoID) {
 
   const qtyByPlato = new Map();
   for (const item of data.items) {
-    qtyByPlato.set(item.platoID, (qtyByPlato.get(item.platoID) || 0) + item.cantidad);
+    qtyByPlato.set(
+      item.platoID,
+      (qtyByPlato.get(item.platoID) || 0) + item.cantidad,
+    );
   }
   const platoIds = Array.from(qtyByPlato.keys());
   const platos = await platoRepo.find({
@@ -114,14 +121,20 @@ export async function createPedidoService(data, empleadoID) {
   });
 
   if (platos.length !== platoIds.length) {
-    return [null, { status: 400, message: "Uno o más platos seleccionados no existen" }];
+    return [
+      null,
+      { status: 400, message: "Uno o más platos seleccionados no existen" },
+    ];
   }
 
   const unavailable = platos.find((p) => !p.disponibilidad);
   if (unavailable) {
     return [
       null,
-      { status: 400, message: `El plato "${unavailable.nombre}" no está disponible actualmente` },
+      {
+        status: 400,
+        message: `El plato "${unavailable.nombre}" no está disponible actualmente`,
+      },
     ];
   }
 
@@ -135,131 +148,153 @@ export async function createPedidoService(data, empleadoID) {
       const needed = (rel.cantidadNecesaria || 1) * cantidad;
       requiredByIngrediente.set(
         rel.ingredienteID,
-        (requiredByIngrediente.get(rel.ingredienteID) || 0) + needed
+        (requiredByIngrediente.get(rel.ingredienteID) || 0) + needed,
       );
     }
   }
 
   try {
-    const { createdPedidoId, alertasStockBajo } = await ds.transaction(async (manager) => {
-      const txPedidoRepo = manager.getRepository(PedidoSchema);
-      const txDetalleRepo = manager.getRepository(PedidoDetalleSchema);
-      const txMesaRepo = manager.getRepository(MesaSchema);
-      const txIngRepo = manager.getRepository(IngredienteSchema);
+    const { createdPedidoId, alertasStockBajo } = await ds.transaction(
+      async (manager) => {
+        const txPedidoRepo = manager.getRepository(PedidoSchema);
+        const txDetalleRepo = manager.getRepository(PedidoDetalleSchema);
+        const txMesaRepo = manager.getRepository(MesaSchema);
+        const txIngRepo = manager.getRepository(IngredienteSchema);
 
-      const lowStockAlerts = [];
+        const lowStockAlerts = [];
 
-      if (requiredByIngrediente.size > 0) {
-        const ingIds = Array.from(requiredByIngrediente.keys()).sort((a, b) => a - b);
-        const ingredientes =
-          ds.options.type === "postgres"
-            ? await txIngRepo
-                .createQueryBuilder("ing")
-                .setLock("pessimistic_write")
-                .where("ing.ingredienteID IN (:...ids)", { ids: ingIds })
-                .orderBy("ing.ingredienteID", "ASC")
-                .getMany()
-            : await txIngRepo.findBy({ ingredienteID: In(ingIds) });
-        const ingMap = new Map(ingredientes.map((ing) => [ing.ingredienteID, ing]));
+        if (requiredByIngrediente.size > 0) {
+          const ingIds = Array.from(requiredByIngrediente.keys()).sort(
+            (a, b) => a - b,
+          );
+          const ingredientes =
+            ds.options.type === "postgres"
+              ? await txIngRepo
+                  .createQueryBuilder("ing")
+                  .setLock("pessimistic_write")
+                  .where("ing.ingredienteID IN (:...ids)", { ids: ingIds })
+                  .orderBy("ing.ingredienteID", "ASC")
+                  .getMany()
+              : await txIngRepo.findBy({ ingredienteID: In(ingIds) });
+          const ingMap = new Map(
+            ingredientes.map((ing) => [ing.ingredienteID, ing]),
+          );
 
-        const insufficient = [];
+          const insufficient = [];
 
-        for (const ingID of ingIds) {
-          const needed = requiredByIngrediente.get(ingID);
-          const ing = ingMap.get(ingID);
-          if (!ing || ing.cantidad < needed) {
-            insufficient.push(
-              `${ing ? ing.nombre : `Ingrediente #${ingID}`}: disponible ${ing ? ing.cantidad : 0} ${ing?.unidad || "unidades"}, requerido ${needed}`
+          for (const ingID of ingIds) {
+            const needed = requiredByIngrediente.get(ingID);
+            const ing = ingMap.get(ingID);
+            if (!ing || ing.cantidad < needed) {
+              insufficient.push(
+                `${ing ? ing.nombre : `Ingrediente #${ingID}`}: disponible ${ing ? ing.cantidad : 0} ${ing?.unidad || "unidades"}, requerido ${needed}`,
+              );
+            }
+          }
+
+          if (insufficient.length > 0) {
+            throw new DomainError(
+              409,
+              "Stock insuficiente para preparar el pedido",
+              insufficient,
             );
           }
+
+          for (const ingID of ingIds) {
+            const needed = Number(requiredByIngrediente.get(ingID));
+            if (!Number.isInteger(needed) || needed <= 0) {
+              throw new DomainError(
+                400,
+                "Cantidad de ingrediente inválida para el pedido",
+              );
+            }
+            const ing = ingMap.get(ingID);
+            const updateRes = await manager
+              .createQueryBuilder()
+              .update(IngredienteSchema)
+              .set({ cantidad: () => `cantidad - ${needed}` })
+              .where("ingredienteID = :id AND cantidad >= :needed", {
+                id: ingID,
+                needed,
+              })
+              .execute();
+
+            if (!updateRes.affected) {
+              throw new DomainError(
+                409,
+                "Stock insuficiente para preparar el pedido",
+                [`${ing.nombre}: stock modificado concurrentemente`],
+              );
+            }
+
+            const remaining = ing.cantidad - needed;
+            if (remaining <= ing.stockMinimo) {
+              lowStockAlerts.push({
+                ingredienteID: ing.ingredienteID,
+                nombre: ing.nombre,
+                cantidad: remaining,
+                stockMinimo: ing.stockMinimo,
+                unidad: ing.unidad,
+              });
+            }
+          }
         }
 
-        if (insufficient.length > 0) {
-          throw new DomainError(
-            409,
-            "Stock insuficiente para preparar el pedido",
-            insufficient
-          );
+        let total = 0;
+        const detallesPayload = [];
+
+        for (const [platoID, cantidad] of qtyByPlato.entries()) {
+          const plato = platoMap.get(platoID);
+          const precioUnitario = Number(plato.precio);
+          const subtotal = Number((precioUnitario * cantidad).toFixed(2));
+          total += subtotal;
+          detallesPayload.push({ platoID, cantidad, precioUnitario, subtotal });
         }
 
-        for (const ingID of ingIds) {
-          const needed = Number(requiredByIngrediente.get(ingID));
-          if (!Number.isInteger(needed) || needed <= 0) {
-            throw new DomainError(400, "Cantidad de ingrediente inválida para el pedido");
-          }
-          const ing = ingMap.get(ingID);
-          const updateRes = await manager
-            .createQueryBuilder()
-            .update(IngredienteSchema)
-            .set({ cantidad: () => `cantidad - ${needed}` })
-            .where("ingredienteID = :id AND cantidad >= :needed", { id: ingID, needed })
-            .execute();
+        const pedido = await txPedidoRepo.save(
+          txPedidoRepo.create({
+            mesaID: mesa.mesaID,
+            empleadoID,
+            estado: "pendiente",
+            notas: data.notas || null,
+            total: Number(total.toFixed(2)),
+          }),
+        );
 
-          if (!updateRes.affected) {
-            throw new DomainError(409, "Stock insuficiente para preparar el pedido", [
-              `${ing.nombre}: stock modificado concurrentemente`,
-            ]);
-          }
+        await txDetalleRepo.save(
+          detallesPayload.map((d) =>
+            txDetalleRepo.create({
+              pedidoID: pedido.pedidoID,
+              ...d,
+            }),
+          ),
+        );
 
-          const remaining = ing.cantidad - needed;
-          if (remaining <= ing.stockMinimo) {
-            lowStockAlerts.push({
-              ingredienteID: ing.ingredienteID,
-              nombre: ing.nombre,
-              cantidad: remaining,
-              stockMinimo: ing.stockMinimo,
-              unidad: ing.unidad,
-            });
-          }
-        }
-      }
+        await txMesaRepo.update(
+          { mesaID: mesa.mesaID, estado: In(["disponible", "reservada"]) },
+          { estado: "ocupada" },
+        );
 
-      let total = 0;
-      const detallesPayload = [];
+        return {
+          createdPedidoId: pedido.pedidoID,
+          alertasStockBajo: lowStockAlerts,
+        };
+      },
+    );
 
-      for (const [platoID, cantidad] of qtyByPlato.entries()) {
-        const plato = platoMap.get(platoID);
-        const precioUnitario = Number(plato.precio);
-        const subtotal = Number((precioUnitario * cantidad).toFixed(2));
-        total += subtotal;
-        detallesPayload.push({ platoID, cantidad, precioUnitario, subtotal });
-      }
-
-      const pedido = await txPedidoRepo.save(
-        txPedidoRepo.create({
-          mesaID: mesa.mesaID,
-          empleadoID,
-          estado: "pendiente",
-          notas: data.notas || null,
-          total: Number(total.toFixed(2)),
-        })
-      );
-
-      await txDetalleRepo.save(
-        detallesPayload.map((d) =>
-          txDetalleRepo.create({
-            pedidoID: pedido.pedidoID,
-            ...d,
-          })
-        )
-      );
-
-      await txMesaRepo.update(
-        { mesaID: mesa.mesaID, estado: In(["disponible", "reservada"]) },
-        { estado: "ocupada" }
-      );
-
-      return { createdPedidoId: pedido.pedidoID, alertasStockBajo: lowStockAlerts };
-    });
-
-    const [createdPedido, fetchError] = await getPedidoByIdService(createdPedidoId);
+    const [createdPedido, fetchError] =
+      await getPedidoByIdService(createdPedidoId);
     if (fetchError) return [null, fetchError];
     return [{ ...createdPedido, alertasStockBajo }, null];
   } catch (error) {
     if (error instanceof DomainError) {
       return [
         null,
-        { status: error.status, message: error.message, details: error.details },
+        {
+          status: error.status,
+          message: error.message,
+          details: error.details,
+        },
       ];
     }
     throw error;
@@ -286,7 +321,10 @@ export async function updatePedidoEstadoService(id, nuevoEstado) {
       }
 
       if (pedido.estado === "entregado" && nuevoEstado === "cancelado") {
-        throw new DomainError(400, "No se puede cancelar un pedido que ya fue entregado");
+        throw new DomainError(
+          400,
+          "No se puede cancelar un pedido que ya fue entregado",
+        );
       }
 
       if (pedido.estado === "cancelado") {
@@ -297,7 +335,7 @@ export async function updatePedidoEstadoService(id, nuevoEstado) {
       if (!allowedNext.includes(nuevoEstado)) {
         throw new DomainError(
           400,
-          `Transición de estado inválida: no se puede pasar de "${pedido.estado}" a "${nuevoEstado}".`
+          `Transición de estado inválida: no se puede pasar de "${pedido.estado}" a "${nuevoEstado}".`,
         );
       }
 
@@ -319,7 +357,7 @@ export async function updatePedidoEstadoService(id, nuevoEstado) {
             const qty = (rel.cantidadNecesaria || 1) * detalle.cantidad;
             restoreByIngrediente.set(
               rel.ingredienteID,
-              (restoreByIngrediente.get(rel.ingredienteID) || 0) + qty
+              (restoreByIngrediente.get(rel.ingredienteID) || 0) + qty,
             );
           }
         }
@@ -335,11 +373,16 @@ export async function updatePedidoEstadoService(id, nuevoEstado) {
           .execute();
 
         if (cancelRes.affected === 1 && restoreByIngrediente.size > 0) {
-          const ingIds = Array.from(restoreByIngrediente.keys()).sort((a, b) => a - b);
+          const ingIds = Array.from(restoreByIngrediente.keys()).sort(
+            (a, b) => a - b,
+          );
           for (const ingID of ingIds) {
             const qty = Number(restoreByIngrediente.get(ingID));
             if (!Number.isInteger(qty) || qty <= 0) {
-              throw new DomainError(400, "Cantidad de ingrediente inválida al reponer stock");
+              throw new DomainError(
+                400,
+                "Cantidad de ingrediente inválida al reponer stock",
+              );
             }
             await manager
               .createQueryBuilder()
@@ -365,7 +408,11 @@ export async function updatePedidoEstadoService(id, nuevoEstado) {
     if (error instanceof DomainError) {
       return [
         null,
-        { status: error.status, message: error.message, details: error.details },
+        {
+          status: error.status,
+          message: error.message,
+          details: error.details,
+        },
       ];
     }
     throw error;
@@ -383,7 +430,8 @@ export async function deletePedidoService(id) {
       null,
       {
         status: 400,
-        message: "No se puede eliminar un pedido activo. Cancélalo primero para reponer el stock.",
+        message:
+          "No se puede eliminar un pedido activo. Cancélalo primero para reponer el stock.",
       },
     ];
   }

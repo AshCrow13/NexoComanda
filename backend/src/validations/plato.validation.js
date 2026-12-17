@@ -15,10 +15,14 @@ export const platoCreateValidation = Joi.object({
     .default("plato_principal"),
   precio: Joi.number().positive().required(),
   disponibilidad: Joi.boolean().default(true),
-  ingredientes: Joi.array().items(ingredienteItemSchema).min(1).required().messages({
-    "array.min": "Debes seleccionar al menos un ingrediente.",
-    "any.required": "Los ingredientes del plato son obligatorios.",
-  }),
+  ingredientes: Joi.array()
+    .items(ingredienteItemSchema)
+    .min(1)
+    .required()
+    .messages({
+      "array.min": "Debes seleccionar al menos un ingrediente.",
+      "any.required": "Los ingredientes del plato son obligatorios.",
+    }),
 });
 
 export const platoUpdateValidation = Joi.object({

@@ -3,7 +3,10 @@ import {
   exportPedidosCsvService,
   getDashboardResumenService,
 } from "../services/dashboard.service.js";
-import { handleErrorServer, handleSuccess } from "../handlers/responseHandlers.js";
+import {
+  handleErrorServer,
+  handleSuccess,
+} from "../handlers/responseHandlers.js";
 
 export async function getDashboardResumen(_req, res) {
   try {
@@ -21,7 +24,7 @@ export async function exportPedidosCsv(req, res) {
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader(
       "Content-Disposition",
-      'attachment; filename="nexocomanda-pedidos.csv"'
+      'attachment; filename="nexocomanda-pedidos.csv"',
     );
     return res.status(200).send(csv);
   } catch (error) {

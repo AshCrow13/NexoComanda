@@ -67,11 +67,16 @@ export async function me(req, res) {
 
 export async function updateMe(req, res) {
   try {
-    const [user, error] = await updateMeService(req.empleado.empleadoID, req.body);
+    const [user, error] = await updateMeService(
+      req.empleado.empleadoID,
+      req.body,
+    );
     if (error) {
       return handleErrorClient(res, error.status || 400, error.message);
     }
-    return handleSuccess(res, 200, "Perfil actualizado correctamente", { user });
+    return handleSuccess(res, 200, "Perfil actualizado correctamente", {
+      user,
+    });
   } catch (error) {
     console.error("Error en updateMe:", error);
     return handleErrorServer(res, 500, "Error interno del servidor");

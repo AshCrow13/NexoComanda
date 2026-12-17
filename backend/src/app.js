@@ -56,10 +56,7 @@ export function createApp() {
     app.use(morgan("dev"));
   }
 
-  const allowedOrigins = [
-    ...CORS_ORIGIN.split(","),
-    RENDER_EXTERNAL_URL,
-  ]
+  const allowedOrigins = [...CORS_ORIGIN.split(","), RENDER_EXTERNAL_URL]
     .map((origin) => origin.trim())
     .filter(Boolean);
   app.use(
@@ -68,11 +65,15 @@ export function createApp() {
       const host = req.get("host");
       const sameOrigin = host ? `${req.protocol}://${host}` : null;
 
-      if (!origin || allowedOrigins.includes(origin) || (sameOrigin && origin === sameOrigin)) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        (sameOrigin && origin === sameOrigin)
+      ) {
         return callback(null, { origin: true, credentials: true });
       }
       return callback(new Error("Origen no permitido por CORS"));
-    })
+    }),
   );
 
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
@@ -87,7 +88,8 @@ export function createApp() {
       legacyHeaders: false,
       message: {
         status: "Client error",
-        message: "Demasiados intentos de inicio de sesión, intenta nuevamente en unos minutos.",
+        message:
+          "Demasiados intentos de inicio de sesión, intenta nuevamente en unos minutos.",
       },
     });
     const authLimiter = rateLimit({
@@ -125,12 +127,15 @@ export function createApp() {
           if (path.basename(filePath) === "index.html") {
             res.setHeader("Cache-Control", "no-cache");
           } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
-            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+            res.setHeader(
+              "Cache-Control",
+              "public, max-age=31536000, immutable",
+            );
           } else {
             res.setHeader("Cache-Control", "public, max-age=3600");
           }
         },
-      })
+      }),
     );
     app.get("*", (req, res, next) => {
       if (req.path === "/api" || req.path.startsWith("/api/")) {

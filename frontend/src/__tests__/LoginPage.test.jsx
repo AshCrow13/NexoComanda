@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import LoginPage from "../pages/LoginPage";
@@ -14,6 +15,10 @@ vi.mock("../context/AuthContext", () => ({
 describe("LoginPage", () => {
   beforeEach(() => {
     mockLogin.mockClear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("rellena credenciales demo al pulsar Rellenar y envía el formulario", async () => {
@@ -37,5 +42,21 @@ describe("LoginPage", () => {
       email: "admin@nexocomanda.cl",
       password: "Demo1234!",
     });
+  });
+
+  it("oculta el panel de cuentas demo cuando VITE_DEMO_MODE es false", () => {
+    vi.stubEnv("VITE_DEMO_MODE", "false");
+
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <LoginPage />
+        </ToastProvider>
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByText(/Cuentas Demo por Rol/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Rellenar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Iniciar sesión/i })).toBeInTheDocument();
   });
 });

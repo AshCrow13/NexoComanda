@@ -45,7 +45,10 @@ export async function createEmpleadoService(data) {
 
   const existing = await repo.findOneBy({ email: emailNormalized });
   if (existing) {
-    return [null, { status: 409, message: "Ya existe un empleado con ese correo" }];
+    return [
+      null,
+      { status: 409, message: "Ya existe un empleado con ese correo" },
+    ];
   }
 
   const hashedPassword = await encryptPassword(data.password);
@@ -73,13 +76,16 @@ export async function updateEmpleadoService(id, data) {
     data.rol &&
     data.rol !== ROLES.ADMINISTRADOR
   ) {
-    const adminCount = await repo.count({ where: { rol: ROLES.ADMINISTRADOR } });
+    const adminCount = await repo.count({
+      where: { rol: ROLES.ADMINISTRADOR },
+    });
     if (adminCount <= 1) {
       return [
         null,
         {
           status: 400,
-          message: "No puedes cambiar el rol del último administrador del sistema",
+          message:
+            "No puedes cambiar el rol del último administrador del sistema",
         },
       ];
     }
@@ -89,7 +95,10 @@ export async function updateEmpleadoService(id, data) {
     const emailNormalized = data.email.trim().toLowerCase();
     const existing = await repo.findOneBy({ email: emailNormalized });
     if (existing && existing.empleadoID !== id) {
-      return [null, { status: 409, message: "Ya existe otro empleado con ese correo" }];
+      return [
+        null,
+        { status: 409, message: "Ya existe otro empleado con ese correo" },
+      ];
     }
     data.email = emailNormalized;
   }
@@ -107,7 +116,10 @@ export async function updateEmpleadoService(id, data) {
 
 export async function deleteEmpleadoService(id, currentEmpleadoID) {
   if (id === currentEmpleadoID) {
-    return [null, { status: 400, message: "No puedes eliminar tu propia cuenta activa" }];
+    return [
+      null,
+      { status: 400, message: "No puedes eliminar tu propia cuenta activa" },
+    ];
   }
 
   const repo = getDataSource().getRepository(EmpleadoSchema);

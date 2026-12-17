@@ -72,7 +72,9 @@ export async function connectDB(overrides = {}) {
     if (!AppDataSource.isInitialized) {
       await AppDataSource.initialize();
     }
-    console.log(`=> Conexión exitosa a la base de datos (${AppDataSource.options.type})`);
+    console.log(
+      `=> Conexión exitosa a la base de datos (${AppDataSource.options.type})`,
+    );
     return AppDataSource;
   } catch (error) {
     console.error("Error al conectar con la base de datos:", error);

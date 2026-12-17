@@ -89,10 +89,14 @@ export async function getDashboardResumenService() {
       .where("ing.cantidad <= ing.stockMinimo")
       .orderBy("ing.cantidad", "ASC")
       .getMany(),
-    ds.getRepository(TurnoSchema).find({ where: { fecha: today }, relations: { empleado: true } }),
+    ds
+      .getRepository(TurnoSchema)
+      .find({ where: { fecha: today }, relations: { empleado: true } }),
   ]);
 
-  const pedidosPorEstado = Object.fromEntries(ESTADOS_PEDIDO.map((e) => [e, 0]));
+  const pedidosPorEstado = Object.fromEntries(
+    ESTADOS_PEDIDO.map((e) => [e, 0]),
+  );
   let totalPedidos = 0;
   let ventasTotales = 0;
   let pedidosValidos = 0;
@@ -128,7 +132,9 @@ export async function getDashboardResumenService() {
   }));
 
   const ticketPromedio =
-    pedidosValidos > 0 ? Number((ventasTotales / pedidosValidos).toFixed(2)) : 0;
+    pedidosValidos > 0
+      ? Number((ventasTotales / pedidosValidos).toFixed(2))
+      : 0;
 
   let mesasDisponibles = 0;
   let mesasOcupadas = 0;
