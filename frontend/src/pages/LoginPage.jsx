@@ -67,21 +67,21 @@ export default function LoginPage() {
               <Flame className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="font-serif text-2xl font-bold text-espresso">
+              <h1 className="font-serif text-2xl font-bold text-espresso dark:text-stone-100">
                 Portal del Equipo
               </h1>
-              <p className="text-xs text-stone-500">{BRAND.name}</p>
+              <p className="text-xs text-stone-500 dark:text-stone-400">{BRAND.name}</p>
             </div>
           </div>
 
           {user && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-xs text-espresso">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2.5 text-xs text-espresso dark:border-brand-500/30 dark:bg-brand-950/40 dark:text-stone-200">
               <span>
                 Sesión activa como <strong>{user.nombre}</strong> ({user.rol})
               </span>
               <Link
                 to="/dashboard"
-                className="font-semibold text-brand-700 underline hover:text-brand-800"
+                className="font-semibold text-brand-700 underline hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
               >
                 Ir al Panel
               </Link>
@@ -92,7 +92,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="login-email"
-                className="mb-1 block text-sm font-medium text-stone-700"
+                className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300"
               >
                 Correo electrónico
               </label>
@@ -113,7 +113,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="login-password"
-                className="mb-1 block text-sm font-medium text-stone-700"
+                className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300"
               >
                 Contraseña
               </label>
@@ -134,7 +134,7 @@ export default function LoginPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200"
               >
                 {error}
               </div>
@@ -149,17 +149,17 @@ export default function LoginPage() {
       </div>
 
       <div className="lg:col-span-7">
-        <Card className="border-brand-200 bg-brand-50/50 p-6 sm:p-8">
-          <div className="mb-4 flex items-center gap-2 text-brand-700">
+        <Card className="border-brand-200 bg-brand-50/50 p-6 sm:p-8 dark:border-brand-500/30 dark:bg-stone-900">
+          <div className="mb-4 flex items-center gap-2 text-brand-700 dark:text-brand-400">
             <ShieldCheck className="h-5 w-5" />
-            <h2 className="font-serif text-2xl font-bold text-espresso">
+            <h2 className="font-serif text-2xl font-bold text-espresso dark:text-stone-100">
               Cuentas Demo por Rol (Portafolio)
             </h2>
           </div>
-          <p className="mb-5 text-sm text-stone-600">
+          <p className="mb-5 text-sm text-stone-600 dark:text-stone-400">
             Prueba el control de acceso basado en roles (RBAC) completando el formulario o
             entrando directamente con cualquiera de los perfiles precargados. Contraseña común:{" "}
-            <code className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-espresso">
+            <code className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-espresso dark:bg-stone-800 dark:text-stone-100">
               Demo1234!
             </code>
           </p>
@@ -168,15 +168,15 @@ export default function LoginPage() {
             {DEMO_ACCOUNTS.map((account) => (
               <div
                 key={account.email}
-                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-4 shadow-sm"
+                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-800/60"
               >
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="font-medium text-espresso">{account.nombre}</span>
+                    <span className="font-medium text-espresso dark:text-stone-100">{account.nombre}</span>
                     <Badge tone="brand">{account.rol}</Badge>
                   </div>
-                  <p className="text-xs text-stone-500">{account.email}</p>
-                  <p className="mt-2 text-xs leading-relaxed text-stone-600">
+                  <p className="text-xs text-stone-500 dark:text-stone-400">{account.email}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
                     {account.descripcion}
                   </p>
                 </div>

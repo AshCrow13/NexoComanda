@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import CocinaPage from "../pages/CocinaPage";
+import { ThemeProvider } from "../context/ThemeContext";
 import { ToastProvider } from "../components/ui/ToastContext";
 import * as pedidoService from "../services/pedido.service";
 
@@ -46,6 +47,8 @@ const MOCK_PEDIDOS = [
 describe("CocinaPage (KDS)", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    window.localStorage.clear();
+    document.documentElement.classList.remove("dark");
   });
 
   it("muestra solo comandas activas por columna, permite avanzar estado y alternar modo oscuro", async () => {
@@ -56,9 +59,11 @@ describe("CocinaPage (KDS)", () => {
 
     render(
       <MemoryRouter>
-        <ToastProvider>
-          <CocinaPage />
-        </ToastProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <CocinaPage />
+          </ToastProvider>
+        </ThemeProvider>
       </MemoryRouter>
     );
 
@@ -81,5 +86,6 @@ describe("CocinaPage (KDS)", () => {
     expect(board).toHaveAttribute("data-theme", "light");
     fireEvent.click(screen.getByRole("button", { name: /Modo oscuro/i }));
     expect(board).toHaveAttribute("data-theme", "dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 });

@@ -125,7 +125,7 @@ export default function EmpleadosPage() {
             className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
               rolFilter === r
                 ? "bg-brand-600 text-white shadow-sm"
-                : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
             }`}
           >
             {r}
@@ -143,7 +143,7 @@ export default function EmpleadosPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600">
+              <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-stone-800/70 dark:text-stone-300">
                 <tr>
                   <th className="px-4 py-3">Nombre</th>
                   <th className="px-4 py-3">Correo</th>
@@ -152,12 +152,12 @@ export default function EmpleadosPage() {
                   <th className="px-4 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
                 {filtered.map((emp) => (
-                  <tr key={emp.empleadoID} className="hover:bg-cream/60">
-                    <td className="px-4 py-3 font-medium text-espresso">{emp.nombre}</td>
-                    <td className="px-4 py-3 text-stone-600">{emp.email}</td>
-                    <td className="px-4 py-3 text-stone-600">{emp.contacto || "—"}</td>
+                  <tr key={emp.empleadoID} className="hover:bg-cream/60 dark:hover:bg-stone-800/50">
+                    <td className="px-4 py-3 font-medium text-espresso dark:text-stone-100">{emp.nombre}</td>
+                    <td className="px-4 py-3 text-stone-600 dark:text-stone-400">{emp.email}</td>
+                    <td className="px-4 py-3 text-stone-600 dark:text-stone-400">{emp.contacto || "—"}</td>
                     <td className="px-4 py-3">
                       <Badge tone="brand">{emp.rol}</Badge>
                     </td>
@@ -198,7 +198,7 @@ export default function EmpleadosPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Nombre</label>
             <input
               type="text"
               required
@@ -208,7 +208,7 @@ export default function EmpleadosPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Correo</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Correo</label>
             <input
               type="email"
               required
@@ -219,7 +219,7 @@ export default function EmpleadosPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Contacto</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Contacto</label>
               <input
                 type="text"
                 value={form.contacto}
@@ -228,7 +228,7 @@ export default function EmpleadosPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Rol</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Rol</label>
               <select
                 value={form.rol}
                 onChange={(e) => setForm({ ...form, rol: e.target.value })}
@@ -243,7 +243,7 @@ export default function EmpleadosPage() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">
               {editing ? "Nueva contraseña (opcional)" : "Contraseña"}
             </label>
             <input

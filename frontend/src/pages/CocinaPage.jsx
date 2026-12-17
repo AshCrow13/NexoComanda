@@ -10,6 +10,7 @@ import {
   Sun,
 } from "lucide-react";
 import { getPedidos, updatePedidoEstado } from "../services/pedido.service";
+import { useTheme } from "../context/ThemeContext";
 import { useToast } from "../components/ui/ToastContext";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
@@ -67,7 +68,7 @@ export default function CocinaPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const { isDark: darkMode, toggleTheme } = useTheme();
   const [updatingId, setUpdatingId] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(() => new Date());
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -194,7 +195,7 @@ export default function CocinaPage() {
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => setDarkMode((prev) => !prev)}
+              onClick={toggleTheme}
               className={
                 darkMode
                   ? "border-stone-700 bg-stone-900 text-stone-100 hover:bg-stone-800"

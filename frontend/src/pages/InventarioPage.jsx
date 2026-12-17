@@ -175,14 +175,14 @@ export default function InventarioPage() {
                   }}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="rounded-xl bg-brand-50 p-2.5 text-brand-600">
+                    <div className="rounded-xl bg-brand-50 p-2.5 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
                       <Boxes className="h-5 w-5" />
                     </div>
                     <div>
-                      <h2 className="font-serif text-xl font-semibold text-espresso">
+                      <h2 className="font-serif text-xl font-semibold text-espresso dark:text-stone-100">
                         {inv.nombre}
                       </h2>
-                      <p className="mt-1 text-xs text-stone-500">
+                      <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                         Proveedor: {inv.proveedor?.nombre || "No asignado"} · Fecha: {inv.fecha}
                       </p>
                     </div>
@@ -226,14 +226,14 @@ export default function InventarioPage() {
 
         <div className="lg:col-span-5">
           <Card className="p-6">
-            <h2 className="mb-3 font-serif text-xl font-semibold text-espresso">
+            <h2 className="mb-3 font-serif text-xl font-semibold text-espresso dark:text-stone-100">
               {selected ? `Insumos en ${selected.nombre}` : "Selecciona un inventario"}
             </h2>
             {selected?.ingredientes?.length > 0 ? (
-              <ul className="divide-y divide-stone-100 text-sm">
+              <ul className="divide-y divide-stone-100 text-sm dark:divide-stone-800">
                 {selected.ingredientes.map((ing) => (
                   <li key={ing.ingredienteID} className="flex items-center justify-between gap-2 py-2.5">
-                    <span className="font-medium text-espresso">{ing.nombre}</span>
+                    <span className="font-medium text-espresso dark:text-stone-100">{ing.nombre}</span>
                     <div className="flex items-center gap-2">
                       <Badge tone={ing.cantidad <= ing.stockMinimo ? "danger" : "neutral"}>
                         {ing.cantidad} {ing.unidad}
@@ -252,13 +252,13 @@ export default function InventarioPage() {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-stone-500">
+              <p className="text-sm text-stone-500 dark:text-stone-400">
                 No hay ingredientes asignados a este inventario.
               </p>
             )}
             <Link
               to="/ingredientes"
-              className="mt-4 inline-block text-xs font-medium text-brand-600 hover:underline"
+              className="mt-4 inline-block text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
             >
               Gestionar ingredientes →
             </Link>
@@ -273,7 +273,7 @@ export default function InventarioPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Nombre</label>
             <input
               type="text"
               required
@@ -284,7 +284,7 @@ export default function InventarioPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Fecha</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Fecha</label>
               <input
                 type="date"
                 required
@@ -294,7 +294,7 @@ export default function InventarioPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Estado</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Estado</label>
               <select
                 value={form.estado}
                 onChange={(e) => setForm({ ...form, estado: e.target.value })}
@@ -307,7 +307,7 @@ export default function InventarioPage() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Proveedor</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Proveedor</label>
             <select
               value={form.proveedorID}
               onChange={(e) => setForm({ ...form, proveedorID: e.target.value })}

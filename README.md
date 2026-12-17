@@ -15,7 +15,7 @@ Aplicación full-stack para la operación diaria de un restaurante: combina una 
 - **Carta pública (`/menu`)**: filtrado por categoría (`entrada`, `plato_principal`, `ensalada`, `postre`, `bebida`), búsqueda en tiempo real, disponibilidad e ingredientes.
 - **Autenticación JWT y RBAC (`/login`)**: emisión de JWT (`HS256`) en cookie `HttpOnly` y cabecera `Authorization: Bearer`, además de **acceso demo en 1 clic** para probar los 4 roles del sistema.
 - **Panel Operativo (`/dashboard`)**: métricas en tiempo real (pedidos activos, ocupación de mesas, ventas por categoría, top 5 platos más pedidos, alertas de stock bajo, turnos del día y exportación CSV).
-- **Pantalla de Cocina / KDS (`/cocina`)**: tablero Kanban FIFO para cocina con tiempos transcurridos, urgencia visual, actualización automática y modo oscuro.
+- **Pantalla de Cocina / KDS (`/cocina`)**: tablero Kanban FIFO para cocina con tiempos transcurridos, urgencia visual, actualización automática y sincronización con el **modo oscuro global** accesible desde la barra de navegación.
 - **Pedidos Multi-Plato (`/pedidos`)**: constructor de comandas con cálculo en servidor, **descuento automático de stock de ingredientes** según receta (y reposición al cancelar), y flujo de estados (`pendiente` → `en_preparacion` → `listo` → `entregado` / `cancelado`).
 - **Control de Salón (`/mesas`)**: tablero visual de mesas con capacidad y cambio rápido de estado (`disponible`, `ocupada`, `reservada`).
 - **Recetas & Carta (`/gestion-menu`)**: CRUD de platos y asociación atómica de ingredientes y cantidades necesarias.

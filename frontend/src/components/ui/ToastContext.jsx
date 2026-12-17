@@ -55,8 +55,8 @@ export function ToastProvider({ children }) {
             role="status"
             className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg transition ${
               toast.type === "error"
-                ? "border-red-200 bg-red-50 text-red-900"
-                : "border-emerald-200 bg-emerald-50 text-emerald-900"
+                ? "border-red-200 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+                : "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
             }`}
           >
             {toast.type === "error" ? (

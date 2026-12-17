@@ -1,6 +1,7 @@
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import "./index.css";
+import { applyThemeClass, getInitialTheme } from "./context/ThemeContext";
 import Root from "./components/layout/Root";
 import ProtectedRoute from "./components/ProtectedRoute";
 import HomePage from "./pages/HomePage";
@@ -122,6 +123,8 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+applyThemeClass(getInitialTheme());
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <RouterProvider router={router} />

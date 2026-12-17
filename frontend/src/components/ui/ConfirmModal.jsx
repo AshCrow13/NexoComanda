@@ -12,7 +12,7 @@ export default function ConfirmModal({
 }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
-      <p className="text-sm text-stone-600">{message}</p>
+      <p className="text-sm text-stone-600 dark:text-stone-300">{message}</p>
       <div className="mt-6 flex justify-end gap-3">
         <Button variant="secondary" onClick={onClose} disabled={loading}>
           Cancelar

@@ -128,7 +128,7 @@ export default function TurnosPage() {
       />
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <label htmlFor="filtro-fecha-turno" className="text-sm font-medium text-stone-700">
+        <label htmlFor="filtro-fecha-turno" className="text-sm font-medium text-stone-700 dark:text-stone-300">
           Filtrar por fecha:
         </label>
         <input
@@ -161,21 +161,21 @@ export default function TurnosPage() {
             <Card key={turno.turnoID} className="p-5">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="rounded-xl bg-brand-50 p-2 text-brand-600">
+                  <div className="rounded-xl bg-brand-50 p-2 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
                     <CalendarClock className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="font-serif text-lg font-semibold text-espresso">
+                    <h2 className="font-serif text-lg font-semibold text-espresso dark:text-stone-100">
                       {turno.empleado?.nombre || `Empleado #${turno.empleadoID}`}
                     </h2>
-                    <p className="text-xs text-stone-500">{turno.fecha}</p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">{turno.fecha}</p>
                   </div>
                 </div>
                 {turno.empleado?.rol && <Badge tone="brand">{turno.empleado.rol}</Badge>}
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-sm">
-                <span className="font-mono font-medium text-espresso">
+              <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-sm dark:border-stone-800">
+                <span className="font-mono font-medium text-espresso dark:text-stone-100">
                   {turno.horaInicio} — {turno.horaFin}
                 </span>
                 {canManage && (
@@ -183,7 +183,7 @@ export default function TurnosPage() {
                     <button
                       type="button"
                       onClick={() => openEdit(turno)}
-                      className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
+                      className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
                       aria-label="Editar turno"
                     >
                       <Pencil className="h-4 w-4" />
@@ -191,7 +191,7 @@ export default function TurnosPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(turno)}
-                      className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                      className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/60"
                       aria-label="Eliminar turno"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -211,7 +211,7 @@ export default function TurnosPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Fecha</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Fecha</label>
             <input
               type="date"
               required
@@ -222,7 +222,7 @@ export default function TurnosPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Inicio</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Inicio</label>
               <input
                 type="time"
                 required
@@ -232,7 +232,7 @@ export default function TurnosPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Término</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Término</label>
               <input
                 type="time"
                 required
@@ -243,7 +243,7 @@ export default function TurnosPage() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Empleado</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Empleado</label>
             <select
               required
               value={form.empleadoID}

@@ -72,11 +72,11 @@ export default function PerfilPage() {
       <Card className="p-6 sm:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300">
               <User className="h-7 w-7" />
             </div>
             <div>
-              <h2 className="font-serif text-2xl font-bold text-espresso">{user?.nombre}</h2>
+              <h2 className="font-serif text-2xl font-bold text-espresso dark:text-stone-100">{user?.nombre}</h2>
               <Badge tone="brand" className="mt-1">
                 {user?.rol}
               </Badge>
@@ -89,27 +89,27 @@ export default function PerfilPage() {
           </Button>
         </div>
 
-        <div className="mt-6 grid gap-4 border-t border-stone-100 pt-6 text-sm sm:grid-cols-3">
-          <div className="flex items-center gap-2 text-stone-700">
-            <Mail className="h-4 w-4 text-brand-600" />
+        <div className="mt-6 grid gap-4 border-t border-stone-100 pt-6 text-sm dark:border-stone-800 sm:grid-cols-3">
+          <div className="flex items-center gap-2 text-stone-700 dark:text-stone-300">
+            <Mail className="h-4 w-4 text-brand-600 dark:text-brand-400" />
             <span>{user?.email}</span>
           </div>
-          <div className="flex items-center gap-2 text-stone-700">
-            <Phone className="h-4 w-4 text-brand-600" />
+          <div className="flex items-center gap-2 text-stone-700 dark:text-stone-300">
+            <Phone className="h-4 w-4 text-brand-600 dark:text-brand-400" />
             <span>{user?.contacto || "Sin contacto"}</span>
           </div>
-          <div className="flex items-center gap-2 text-stone-700">
-            <Shield className="h-4 w-4 text-brand-600" />
+          <div className="flex items-center gap-2 text-stone-700 dark:text-stone-300">
+            <Shield className="h-4 w-4 text-brand-600 dark:text-brand-400" />
             <span>ID #{user?.empleadoID}</span>
           </div>
         </div>
       </Card>
 
       <Card className="p-6 sm:p-8">
-        <h2 className="mb-1 font-serif text-xl font-semibold text-espresso">
+        <h2 className="mb-1 font-serif text-xl font-semibold text-espresso dark:text-stone-100">
           Editar mis datos y contraseña
         </h2>
-        <p className="mb-5 text-sm text-stone-500">
+        <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
           Actualiza tu nombre visible, teléfono de contacto o cambia tu contraseña de acceso.
         </p>
 
@@ -118,7 +118,7 @@ export default function PerfilPage() {
             <div>
               <label
                 htmlFor="perfil-nombre"
-                className="mb-1 block text-sm font-medium text-stone-700"
+                className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300"
               >
                 Nombre completo
               </label>
@@ -135,7 +135,7 @@ export default function PerfilPage() {
             <div>
               <label
                 htmlFor="perfil-contacto"
-                className="mb-1 block text-sm font-medium text-stone-700"
+                className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300"
               >
                 Teléfono / Contacto
               </label>
@@ -150,8 +150,8 @@ export default function PerfilPage() {
             </div>
           </div>
 
-          <div className="border-t border-stone-100 pt-4">
-            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-stone-500">
+          <div className="border-t border-stone-100 pt-4 dark:border-stone-800">
+            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
               <KeyRound className="h-3.5 w-3.5" />
               Cambio de contraseña (opcional)
             </p>
@@ -159,7 +159,7 @@ export default function PerfilPage() {
               <div>
                 <label
                   htmlFor="perfil-pass-actual"
-                  className="mb-1 block text-sm font-medium text-stone-700"
+                  className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300"
                 >
                   Contraseña actual
                 </label>
@@ -175,7 +175,7 @@ export default function PerfilPage() {
               <div>
                 <label
                   htmlFor="perfil-pass-nueva"
-                  className="mb-1 block text-sm font-medium text-stone-700"
+                  className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300"
                 >
                   Nueva contraseña
                 </label>
@@ -191,7 +191,7 @@ export default function PerfilPage() {
               <div>
                 <label
                   htmlFor="perfil-pass-confirm"
-                  className="mb-1 block text-sm font-medium text-stone-700"
+                  className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300"
                 >
                   Confirmar nueva
                 </label>

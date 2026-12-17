@@ -214,15 +214,15 @@ export default function PedidosPage() {
           <div className="lg:col-span-5">
             <Card className="p-6">
               <div className="mb-4 flex items-center gap-2">
-                <ShoppingBag className="h-5 w-5 text-brand-600" />
-                <h2 className="font-serif text-xl font-semibold text-espresso">
+                <ShoppingBag className="h-5 w-5 text-brand-600 dark:text-brand-400" />
+                <h2 className="font-serif text-xl font-semibold text-espresso dark:text-stone-100">
                   Nueva Comanda
                 </h2>
               </div>
 
               <form onSubmit={handleCreatePedido} className="space-y-4">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-stone-700">
+                  <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">
                     Mesa
                   </label>
                   <select
@@ -241,7 +241,7 @@ export default function PedidosPage() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-stone-700">
+                  <label className="mb-2 block text-sm font-medium text-stone-700 dark:text-stone-300">
                     Agregar Platos
                   </label>
                   <div className="grid max-h-52 gap-2 overflow-y-auto pr-1">
@@ -250,10 +250,10 @@ export default function PedidosPage() {
                         key={plato.platoID}
                         type="button"
                         onClick={() => addPlato(plato)}
-                        className="flex items-center justify-between rounded-lg border border-stone-200 bg-cream px-3 py-2 text-left text-sm transition hover:border-brand-400 hover:bg-brand-50"
+                        className="flex items-center justify-between rounded-lg border border-stone-200 bg-cream px-3 py-2 text-left text-sm transition hover:border-brand-400 hover:bg-brand-50 dark:border-stone-800 dark:bg-stone-800/60 dark:hover:border-brand-500 dark:hover:bg-brand-950/40"
                       >
-                        <span className="font-medium text-espresso">{plato.nombre}</span>
-                        <span className="text-xs font-semibold text-brand-700">
+                        <span className="font-medium text-espresso dark:text-stone-100">{plato.nombre}</span>
+                        <span className="text-xs font-semibold text-brand-700 dark:text-brand-400">
                           {formatCLP(plato.precio)}
                         </span>
                       </button>
@@ -262,8 +262,8 @@ export default function PedidosPage() {
                 </div>
 
                 {carrito.length > 0 && (
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 dark:border-stone-800 dark:bg-stone-800/60">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                       Detalle seleccionado
                     </p>
                     <div className="space-y-2">
@@ -272,14 +272,14 @@ export default function PedidosPage() {
                           key={item.platoID}
                           className="flex items-center justify-between gap-2 text-sm"
                         >
-                          <span className="flex-1 truncate font-medium text-espresso">
+                          <span className="flex-1 truncate font-medium text-espresso dark:text-stone-100">
                             {item.nombre}
                           </span>
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => changeQty(item.platoID, -1)}
-                              className="rounded border border-stone-300 bg-white p-1 hover:bg-stone-100"
+                              className="rounded border border-stone-300 bg-white p-1 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:hover:bg-stone-800"
                               aria-label="Disminuir cantidad"
                             >
                               <Minus className="h-3 w-3" />
@@ -290,27 +290,27 @@ export default function PedidosPage() {
                             <button
                               type="button"
                               onClick={() => changeQty(item.platoID, 1)}
-                              className="rounded border border-stone-300 bg-white p-1 hover:bg-stone-100"
+                              className="rounded border border-stone-300 bg-white p-1 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:hover:bg-stone-800"
                               aria-label="Aumentar cantidad"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
                           </div>
-                          <span className="w-20 text-right text-xs font-semibold tabular-nums text-stone-700">
+                          <span className="w-20 text-right text-xs font-semibold tabular-nums text-stone-700 dark:text-stone-300">
                             {formatCLP(item.precio * item.cantidad)}
                           </span>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-3 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold text-espresso">
+                    <div className="mt-3 flex items-center justify-between border-t border-stone-200 pt-2 font-semibold text-espresso dark:border-stone-700 dark:text-stone-100">
                       <span>Total estimado</span>
-                      <span className="tabular-nums text-brand-700">{formatCLP(totalEstimado)}</span>
+                      <span className="tabular-nums text-brand-700 dark:text-brand-400">{formatCLP(totalEstimado)}</span>
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-stone-700">
+                  <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">
                     Notas para cocina (opcional)
                   </label>
                   <textarea
@@ -342,7 +342,7 @@ export default function PedidosPage() {
                     className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
                       estadoFiltro === est
                         ? "bg-brand-600 text-white shadow-sm"
-                        : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                        : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
                     }`}
                   >
                     {est === "todos" ? "Todos" : ESTADO_PEDIDO_LABELS[est]}
@@ -364,7 +364,7 @@ export default function PedidosPage() {
 
           <div className="space-y-4">
             {pedidosFiltrados.length === 0 ? (
-              <Card className="p-8 text-center text-sm text-stone-500">
+              <Card className="p-8 text-center text-sm text-stone-500 dark:text-stone-400">
                 No hay pedidos que coincidan con el filtro seleccionado.
               </Card>
             ) : (
@@ -372,40 +372,40 @@ export default function PedidosPage() {
                 const nextEstado = NEXT_STATUS[pedido.estado];
                 return (
                   <Card key={pedido.pedidoID} className="p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 pb-3 dark:border-stone-800">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-serif text-lg font-semibold text-espresso">
+                          <h3 className="font-serif text-lg font-semibold text-espresso dark:text-stone-100">
                             Pedido #{pedido.pedidoID} · {pedido.mesa?.nombre || "Sin mesa"}
                           </h3>
                           <Badge tone={ESTADO_PEDIDO_TONES[pedido.estado] || "neutral"}>
                             {ESTADO_PEDIDO_LABELS[pedido.estado] || pedido.estado}
                           </Badge>
                         </div>
-                        <p className="mt-1 text-xs text-stone-500">
+                        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                           Atendido por {pedido.empleado?.nombre || "Staff"}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold tabular-nums text-brand-700">
+                        <p className="text-lg font-bold tabular-nums text-brand-700 dark:text-brand-400">
                           {formatCLP(pedido.total)}
                         </p>
                       </div>
                     </div>
 
-                    <ul className="mt-3 space-y-1 text-sm text-stone-700">
+                    <ul className="mt-3 space-y-1 text-sm text-stone-700 dark:text-stone-300">
                       {(pedido.detalles || []).map((det) => (
                         <li key={det.detalleID} className="flex justify-between">
                           <span>
                             {det.cantidad}x {det.platoNombre}
                           </span>
-                          <span className="tabular-nums text-stone-500">{formatCLP(det.subtotal)}</span>
+                          <span className="tabular-nums text-stone-500 dark:text-stone-400">{formatCLP(det.subtotal)}</span>
                         </li>
                       ))}
                     </ul>
 
                     {pedido.notas && (
-                      <p className="mt-3 rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+                      <p className="mt-3 rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
                         Nota: {pedido.notas}
                       </p>
                     )}

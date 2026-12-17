@@ -147,7 +147,7 @@ export default function MesasPage() {
               className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
                 estadoFiltro === est
                   ? "bg-brand-600 text-white shadow-sm"
-                  : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                  : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
               }`}
             >
               {est === "todas" ? "Todas" : ESTADO_MESA_LABELS[est]} ({count})
@@ -168,14 +168,14 @@ export default function MesasPage() {
             <Card key={mesa.mesaID} className="p-5">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="rounded-xl bg-brand-50 p-2.5 text-brand-600">
+                  <div className="rounded-xl bg-brand-50 p-2.5 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400">
                     <Armchair className="h-5 w-5" />
                   </div>
                   <div>
-                    <h2 className="font-serif text-xl font-semibold text-espresso">
+                    <h2 className="font-serif text-xl font-semibold text-espresso dark:text-stone-100">
                       {mesa.nombre}
                     </h2>
-                    <p className="flex items-center gap-1 text-xs text-stone-500">
+                    <p className="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
                       <Users className="h-3.5 w-3.5" />
                       Capacidad: {mesa.capacidad} personas
                     </p>
@@ -187,7 +187,7 @@ export default function MesasPage() {
               </div>
 
               {canToggleStatus && (
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
+                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4 dark:border-stone-800">
                   {["disponible", "ocupada", "reservada"].map((est) => (
                     <button
                       key={est}
@@ -196,8 +196,8 @@ export default function MesasPage() {
                       onClick={() => handleEstadoChange(mesa.mesaID, est)}
                       className={`rounded-lg px-2.5 py-1 text-xs transition ${
                         mesa.estado === est
-                          ? "border border-stone-300 bg-stone-100 font-semibold text-espresso"
-                          : "border border-stone-200 bg-white font-medium text-stone-600 hover:bg-stone-50"
+                          ? "border border-stone-300 bg-stone-100 font-semibold text-espresso dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
+                          : "border border-stone-200 bg-white font-medium text-stone-600 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
                       }`}
                     >
                       {ESTADO_MESA_LABELS[est]}
@@ -208,7 +208,7 @@ export default function MesasPage() {
                       <button
                         type="button"
                         onClick={() => openEdit(mesa)}
-                        className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100"
+                        className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
                         aria-label="Editar mesa"
                       >
                         <Pencil className="h-4 w-4" />
@@ -216,7 +216,7 @@ export default function MesasPage() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(mesa)}
-                        className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                        className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/60"
                         aria-label="Eliminar mesa"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -237,7 +237,7 @@ export default function MesasPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Nombre</label>
             <input
               type="text"
               required
@@ -248,7 +248,7 @@ export default function MesasPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Capacidad</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Capacidad</label>
             <input
               type="number"
               min={1}

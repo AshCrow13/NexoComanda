@@ -72,7 +72,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/50 p-4 backdrop-blur-sm dark:bg-black/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -81,17 +81,17 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = "ma
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl focus:outline-none`}
+        className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl focus:outline-none dark:border-stone-800 dark:bg-stone-900`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
-          <h2 id={titleId} className="font-serif text-xl font-semibold text-espresso">
+        <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3 dark:border-stone-800">
+          <h2 id={titleId} className="font-serif text-xl font-semibold text-espresso dark:text-stone-100">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-stone-500 transition hover:bg-stone-100 hover:text-espresso"
+            className="rounded-lg p-1.5 text-stone-500 transition hover:bg-stone-100 hover:text-espresso dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-white"
             aria-label="Cerrar ventana"
           >
             <X className="h-5 w-5" />

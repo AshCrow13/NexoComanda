@@ -90,49 +90,49 @@ export default function DashboardPage() {
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">
-          <div className="flex items-center justify-between text-stone-500">
+          <div className="flex items-center justify-between text-stone-500 dark:text-stone-400">
             <span className="text-sm font-medium">Pedidos Activos</span>
-            <ClipboardList className="h-5 w-5 text-brand-600" />
+            <ClipboardList className="h-5 w-5 text-brand-600 dark:text-brand-400" />
           </div>
-          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso">{resumen.pedidosActivos}</p>
-          <p className="mt-1 text-xs tabular-nums text-stone-500">
+          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso dark:text-stone-100">{resumen.pedidosActivos}</p>
+          <p className="mt-1 text-xs tabular-nums text-stone-500 dark:text-stone-400">
             De {resumen.totalPedidos} pedidos registrados
           </p>
         </Card>
 
         <Card className="p-5">
-          <div className="flex items-center justify-between text-stone-500">
+          <div className="flex items-center justify-between text-stone-500 dark:text-stone-400">
             <span className="text-sm font-medium">Mesas Disponibles</span>
-            <Armchair className="h-5 w-5 text-emerald-600" />
+            <Armchair className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso">
+          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso dark:text-stone-100">
             {resumen.mesasDisponibles} / {resumen.totalMesas}
           </p>
-          <p className="mt-1 text-xs tabular-nums text-stone-500">
+          <p className="mt-1 text-xs tabular-nums text-stone-500 dark:text-stone-400">
             {resumen.mesasOcupadas} ocupadas actualmente
           </p>
         </Card>
 
         <Card className="p-5">
-          <div className="flex items-center justify-between text-stone-500">
+          <div className="flex items-center justify-between text-stone-500 dark:text-stone-400">
             <span className="text-sm font-medium">Platos Activos</span>
-            <UtensilsCrossed className="h-5 w-5 text-brand-600" />
+            <UtensilsCrossed className="h-5 w-5 text-brand-600 dark:text-brand-400" />
           </div>
-          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso">
+          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso dark:text-stone-100">
             {resumen.platosDisponibles} / {resumen.totalPlatos}
           </p>
-          <p className="mt-1 text-xs text-stone-500">Disponibles en la carta</p>
+          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">Disponibles en la carta</p>
         </Card>
 
         <Card className="p-5">
-          <div className="flex items-center justify-between text-stone-500">
+          <div className="flex items-center justify-between text-stone-500 dark:text-stone-400">
             <span className="text-sm font-medium">Ventas Acumuladas</span>
-            <DollarSign className="h-5 w-5 text-emerald-600" />
+            <DollarSign className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso">
+          <p className="mt-2 text-3xl font-bold tabular-nums text-espresso dark:text-stone-100">
             {formatCLP(resumen.ventasTotales)}
           </p>
-          <p className="mt-1 text-xs tabular-nums text-stone-500">
+          <p className="mt-1 text-xs tabular-nums text-stone-500 dark:text-stone-400">
             Ticket promedio: {formatCLP(resumen.ticketPromedio || 0)}
           </p>
         </Card>
@@ -145,16 +145,16 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-6">
-          <h2 className="mb-4 font-serif text-xl font-semibold text-espresso">
+          <h2 className="mb-4 font-serif text-xl font-semibold text-espresso dark:text-stone-100">
             Estado de Comandas
           </h2>
           <div className="space-y-3">
             {Object.entries(resumen.pedidosPorEstado || {}).map(([estado, count]) => (
               <div
                 key={estado}
-                className="flex items-center justify-between rounded-lg bg-cream px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-lg bg-cream px-3 py-2 text-sm dark:bg-stone-800/70"
               >
-                <span className="text-stone-700">
+                <span className="text-stone-700 dark:text-stone-300">
                   {ESTADO_PEDIDO_LABELS[estado] || estado}
                 </span>
                 <Badge tone={ESTADO_PEDIDO_TONES[estado] || "neutral"} className="tabular-nums">
@@ -167,13 +167,13 @@ export default function DashboardPage() {
 
         <Card className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-serif text-xl font-semibold text-espresso">
+            <h2 className="font-serif text-xl font-semibold text-espresso dark:text-stone-100">
               Alertas de Stock Bajo
             </h2>
-            <AlertTriangle className="h-5 w-5 text-amber-600" />
+            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
           </div>
           {resumen.ingredientesBajoStock.length === 0 ? (
-            <p className="text-sm text-stone-500">
+            <p className="text-sm text-stone-500 dark:text-stone-400">
               Todos los ingredientes se encuentran sobre el stock mínimo.
             </p>
           ) : (
@@ -181,11 +181,11 @@ export default function DashboardPage() {
               {resumen.ingredientesBajoStock.map((ing) => (
                 <div
                   key={ing.ingredienteID}
-                  className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-sm dark:border-amber-800/60 dark:bg-amber-950/40"
                 >
                   <div>
-                    <p className="font-medium text-espresso">{ing.nombre}</p>
-                    <p className="text-xs text-stone-500">{ing.inventarioNombre}</p>
+                    <p className="font-medium text-espresso dark:text-stone-100">{ing.nombre}</p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">{ing.inventarioNombre}</p>
                   </div>
                   <Badge tone="danger">
                     {ing.cantidad} / mín {ing.stockMinimo} {ing.unidad}
@@ -197,7 +197,7 @@ export default function DashboardPage() {
           {hasRole(["Administrador", "JefeCocina", "Chef"]) && (
             <Link
               to="/ingredientes"
-              className="mt-4 inline-block text-xs font-medium text-brand-600 hover:underline"
+              className="mt-4 inline-block text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
             >
               Gestionar ingredientes
             </Link>
@@ -206,25 +206,25 @@ export default function DashboardPage() {
 
         <Card className="p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-serif text-xl font-semibold text-espresso">
+            <h2 className="font-serif text-xl font-semibold text-espresso dark:text-stone-100">
               Turnos de Hoy
             </h2>
-            <CalendarClock className="h-5 w-5 text-brand-600" />
+            <CalendarClock className="h-5 w-5 text-brand-600 dark:text-brand-400" />
           </div>
           {resumen.turnosHoy.length === 0 ? (
-            <p className="text-sm text-stone-500">No hay turnos programados para hoy.</p>
+            <p className="text-sm text-stone-500 dark:text-stone-400">No hay turnos programados para hoy.</p>
           ) : (
             <div className="space-y-3">
               {resumen.turnosHoy.map((turno) => (
                 <div
                   key={turno.turnoID}
-                  className="flex items-center justify-between rounded-lg bg-cream px-3 py-2 text-sm"
+                  className="flex items-center justify-between rounded-lg bg-cream px-3 py-2 text-sm dark:bg-stone-800/70"
                 >
                   <div>
-                    <p className="font-medium text-espresso">{turno.empleadoNombre}</p>
-                    <p className="text-xs text-stone-500">{turno.rol}</p>
+                    <p className="font-medium text-espresso dark:text-stone-100">{turno.empleadoNombre}</p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">{turno.rol}</p>
                   </div>
-                  <span className="font-mono text-xs text-stone-700">
+                  <span className="font-mono text-xs text-stone-700 dark:text-stone-300">
                     {turno.horaInicio} - {turno.horaFin}
                   </span>
                 </div>

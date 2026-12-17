@@ -41,7 +41,7 @@ export default function HomePage() {
 
   return (
     <div>
-      <section className="bg-espresso text-white">
+      <section className="bg-espresso text-white dark:border-b dark:border-stone-800 dark:bg-stone-950">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-22">
           <div className="max-w-2xl">
             <h1 className="font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl">
@@ -59,11 +59,7 @@ export default function HomePage() {
                 </Button>
               </Link>
               <Link to={isAuthenticated ? "/dashboard" : "/login"}>
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  className="border-stone-500 bg-transparent text-white hover:bg-white/10"
-                >
+                <Button variant="outlineLight" size="lg">
                   {isAuthenticated ? "Ir al Panel Operativo" : "Probar Demo por Roles"}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -74,18 +70,18 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div className="grid divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
+        <div className="grid divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900 md:grid-cols-3 md:divide-x md:divide-y-0">
           {HIGHLIGHTS.map((item) => {
             const Icon = item.icon;
             return (
               <div key={item.title} className="p-6">
-                <div className="mb-3 flex items-center gap-2.5 text-brand-700">
+                <div className="mb-3 flex items-center gap-2.5 text-brand-700 dark:text-brand-400">
                   <Icon className="h-5 w-5 shrink-0" />
-                  <h2 className="font-sans text-base font-bold text-espresso">
+                  <h2 className="font-sans text-base font-bold text-espresso dark:text-stone-100">
                     {item.title}
                   </h2>
                 </div>
-                <p className="text-sm leading-relaxed text-stone-600">
+                <p className="text-sm leading-relaxed text-stone-600 dark:text-stone-400">
                   {item.description}
                 </p>
               </div>
@@ -98,16 +94,16 @@ export default function HomePage() {
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
           <div className="mb-6 flex items-end justify-between">
             <div>
-              <h2 className="font-serif text-3xl font-bold text-espresso">
+              <h2 className="font-serif text-3xl font-bold text-espresso dark:text-stone-100">
                 Sugerencias del Chef
               </h2>
-              <p className="mt-1 text-sm text-stone-600">
+              <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
                 Una selección de nuestra carta actual disponible en salón.
               </p>
             </div>
             <Link
               to="/menu"
-              className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700"
+              className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300"
             >
               Ver carta completa
               <ArrowRight className="h-4 w-4" />
@@ -122,14 +118,14 @@ export default function HomePage() {
                     <Badge tone="brand">
                       {CATEGORIA_LABELS[plato.categoria] || plato.categoria}
                     </Badge>
-                    <span className="font-semibold tabular-nums text-brand-700">
+                    <span className="font-semibold tabular-nums text-brand-700 dark:text-brand-400">
                       {formatCLP(plato.precio)}
                     </span>
                   </div>
-                  <h3 className="font-serif text-xl font-semibold text-espresso">
+                  <h3 className="font-serif text-xl font-semibold text-espresso dark:text-stone-100">
                     {plato.nombre}
                   </h3>
-                  <p className="mt-2 text-sm text-stone-600">{plato.descripcion}</p>
+                  <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">{plato.descripcion}</p>
                 </div>
               </Card>
             ))}

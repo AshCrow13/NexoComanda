@@ -9,13 +9,25 @@
 @layer base {
   body {
     font-family: system-ui, -apple-system, sans-serif;
-    background-color: #faf6f0;
-    color: #2b1b12;
+    @apply bg-cream text-espresso transition-colors dark:bg-stone-950 dark:text-stone-100;
   }
 
   h1,
   h2,
   h3 {
     font-family: "Newsreader", Georgia, serif;
+  }
+
+  html.dark input:not([type="checkbox"]):not([type="radio"]),
+  html.dark select,
+  html.dark textarea {
+    background-color: #1c1917;
+    border-color: #44403c;
+    color: #f5f5f4;
+  }
+
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: #a8a29e;
   }
 }

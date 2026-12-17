@@ -139,8 +139,8 @@ export default function IngredientesPage() {
           onClick={() => setOnlyLowStock((prev) => !prev)}
           className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition ${
             onlyLowStock
-              ? "border-red-300 bg-red-50 text-red-700"
-              : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
+              ? "border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
+              : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
           }`}
         >
           <AlertTriangle className="h-3.5 w-3.5" />
@@ -161,7 +161,7 @@ export default function IngredientesPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600">
+            <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-stone-800/70 dark:text-stone-300">
               <tr>
                 <th className="px-4 py-3">Ingrediente</th>
                 <th className="px-4 py-3">Stock</th>
@@ -171,17 +171,17 @@ export default function IngredientesPage() {
                 <th className="px-4 py-3 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
               {filtered.map((ing) => (
-                <tr key={ing.ingredienteID} className="hover:bg-cream/60">
-                  <td className="px-4 py-3 font-medium text-espresso">{ing.nombre}</td>
+                <tr key={ing.ingredienteID} className="hover:bg-cream/60 dark:hover:bg-stone-800/50">
+                  <td className="px-4 py-3 font-medium text-espresso dark:text-stone-100">{ing.nombre}</td>
                   <td className="px-4 py-3">
                     {ing.cantidad} {ing.unidad}
                   </td>
-                  <td className="px-4 py-3 text-stone-500">
+                  <td className="px-4 py-3 text-stone-500 dark:text-stone-400">
                     {ing.stockMinimo} {ing.unidad}
                   </td>
-                  <td className="px-4 py-3 text-stone-600">
+                  <td className="px-4 py-3 text-stone-600 dark:text-stone-400">
                     {ing.inventario?.nombre || "Sin asignar"}
                   </td>
                   <td className="px-4 py-3">
@@ -228,7 +228,7 @@ export default function IngredientesPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Nombre</label>
             <input
               type="text"
               required
@@ -239,7 +239,7 @@ export default function IngredientesPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Cantidad</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Cantidad</label>
               <input
                 type="number"
                 min={0}
@@ -250,7 +250,7 @@ export default function IngredientesPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Porción</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Porción</label>
               <input
                 type="number"
                 min={1}
@@ -261,7 +261,7 @@ export default function IngredientesPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Mínimo</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Mínimo</label>
               <input
                 type="number"
                 min={0}
@@ -272,7 +272,7 @@ export default function IngredientesPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Unidad</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Unidad</label>
               <input
                 type="text"
                 required
@@ -283,7 +283,7 @@ export default function IngredientesPage() {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Inventario</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Inventario</label>
             <select
               value={form.inventarioID}
               onChange={(e) => setForm({ ...form, inventarioID: e.target.value })}

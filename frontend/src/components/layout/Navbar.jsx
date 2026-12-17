@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, Flame, LogOut, Menu, User, X } from "lucide-react";
+import { ChevronDown, Flame, LogOut, Menu, Moon, Sun, User, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { BRAND } from "../../config/brand";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
@@ -66,6 +67,7 @@ const MANAGEMENT_ITEMS = [
 
 export default function Navbar() {
   const { user, isAuthenticated, logout, hasRole } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -111,17 +113,17 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/95 backdrop-blur transition-colors dark:border-stone-800 dark:bg-stone-900/95">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
             <Flame className="h-5 w-5" />
           </div>
           <div>
-            <span className="font-serif text-xl font-bold tracking-tight text-espresso">
+            <span className="font-serif text-xl font-bold tracking-tight text-espresso dark:text-stone-100">
               {BRAND.name}
             </span>
-            <span className="hidden text-[11px] text-stone-500 sm:block">
+            <span className="hidden text-[11px] text-stone-500 dark:text-stone-400 sm:block">
               {BRAND.tagline}
             </span>
           </div>
@@ -136,8 +138,8 @@ export default function Navbar() {
               className={({ isActive }) =>
                 `rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                   isActive
-                    ? "bg-brand-50 text-brand-700"
-                    : "text-stone-600 hover:bg-stone-100 hover:text-espresso"
+                    ? "bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
+                    : "text-stone-600 hover:bg-stone-100 hover:text-espresso dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
                 }`
               }
             >
@@ -153,8 +155,8 @@ export default function Navbar() {
                 aria-expanded={manageOpen}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                   isManagementActive || manageOpen
-                    ? "bg-brand-50 text-brand-700"
-                    : "text-stone-600 hover:bg-stone-100 hover:text-espresso"
+                    ? "bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
+                    : "text-stone-600 hover:bg-stone-100 hover:text-espresso dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
                 }`}
               >
                 <span>Gestión</span>
@@ -164,7 +166,7 @@ export default function Navbar() {
               </button>
 
               {manageOpen && (
-                <div className="absolute right-0 mt-2 w-52 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg">
+                <div className="absolute right-0 mt-2 w-52 rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg dark:border-stone-800 dark:bg-stone-900">
                   {visibleManagement.map((item) => (
                     <NavLink
                       key={item.to}
@@ -173,8 +175,8 @@ export default function Navbar() {
                       className={({ isActive }) =>
                         `block rounded-lg px-3 py-2 text-sm font-medium transition ${
                           isActive
-                            ? "bg-brand-50 text-brand-700"
-                            : "text-stone-700 hover:bg-stone-100 hover:text-espresso"
+                            ? "bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
+                            : "text-stone-700 hover:bg-stone-100 hover:text-espresso dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
                         }`
                       }
                     >
@@ -188,14 +190,24 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+            aria-pressed={isDark}
+            title={isDark ? "Modo claro" : "Modo oscuro"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 transition hover:bg-stone-100 hover:text-espresso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700 dark:hover:text-white"
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
           {isAuthenticated ? (
             <>
               <Link
                 to="/perfil"
-                className="flex items-center gap-2 rounded-lg border border-stone-200 bg-cream px-3 py-1.5 text-sm transition hover:border-brand-300"
+                className="flex items-center gap-2 rounded-lg border border-stone-200 bg-cream px-3 py-1.5 text-sm transition hover:border-brand-300 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:hover:border-brand-500"
               >
-                <User className="h-4 w-4 text-brand-600" />
-                <span className="font-medium text-espresso">{user.nombre}</span>
+                <User className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                <span className="font-medium text-espresso dark:text-stone-100">{user.nombre}</span>
                 <Badge tone="brand">{user.rol}</Badge>
               </Link>
               <Button variant="ghost" size="sm" onClick={handleLogout} title="Cerrar sesión">
@@ -210,19 +222,31 @@ export default function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="rounded-lg p-2 text-stone-600 hover:bg-stone-100 lg:hidden"
-          aria-label="Abrir menú"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+            aria-pressed={isDark}
+            title={isDark ? "Modo claro" : "Modo oscuro"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 transition hover:bg-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="rounded-lg p-2 text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+            aria-label="Abrir menú"
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-stone-200 bg-white px-4 py-4 lg:hidden">
+        <div className="border-t border-stone-200 bg-white px-4 py-4 dark:border-stone-800 dark:bg-stone-900 lg:hidden">
           <div className="flex flex-col gap-1">
             {visiblePrimary.map((item) => (
               <NavLink
@@ -233,8 +257,8 @@ export default function Navbar() {
                 className={({ isActive }) =>
                   `rounded-lg px-3 py-2 text-sm font-medium ${
                     isActive
-                      ? "bg-brand-50 text-brand-700"
-                      : "text-stone-700 hover:bg-stone-100"
+                      ? "bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
+                      : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
                   }`
                 }
               >
@@ -255,8 +279,8 @@ export default function Navbar() {
                     className={({ isActive }) =>
                       `rounded-lg px-3 py-2 text-sm font-medium ${
                         isActive
-                          ? "bg-brand-50 text-brand-700"
-                          : "text-stone-700 hover:bg-stone-100"
+                          ? "bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300"
+                          : "text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
                       }`
                     }
                   >
@@ -266,15 +290,15 @@ export default function Navbar() {
               </>
             )}
           </div>
-          <div className="mt-4 border-t border-stone-100 pt-3">
+          <div className="mt-4 border-t border-stone-100 pt-3 dark:border-stone-800">
             {isAuthenticated ? (
               <div className="flex items-center justify-between gap-2">
                 <Link
                   to="/perfil"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 text-sm font-medium text-espresso"
+                  className="flex items-center gap-2 text-sm font-medium text-espresso dark:text-stone-100"
                 >
-                  <User className="h-4 w-4 text-brand-600" />
+                  <User className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                   <span>{user.nombre}</span>
                   <Badge tone="brand">{user.rol}</Badge>
                 </Link>

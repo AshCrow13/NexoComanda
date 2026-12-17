@@ -71,7 +71,7 @@ export default function MenuPage() {
               className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
                 categoria === cat
                   ? "bg-brand-600 text-white shadow-sm"
-                  : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                  : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
               }`}
             >
               {cat === "todas" ? "Todos" : CATEGORIA_LABELS[cat]}
@@ -107,28 +107,28 @@ export default function MenuPage() {
             <Card key={plato.platoID} className="flex flex-col justify-between p-6">
               <div>
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-brand-700">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-400">
                     {CATEGORIA_LABELS[plato.categoria] || plato.categoria}
                   </span>
                   {!plato.disponibilidad && (
                     <Badge tone="danger">Agotado</Badge>
                   )}
                 </div>
-                <h2 className="font-serif text-xl font-semibold text-espresso">
+                <h2 className="font-serif text-xl font-semibold text-espresso dark:text-stone-100">
                   {plato.nombre}
                 </h2>
-                <p className="mt-2 text-sm text-stone-600">
+                <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
                   {plato.descripcion || "Especialidad de la casa."}
                 </p>
                 {plato.ingredientes?.length > 0 && (
-                  <p className="mt-3 text-xs text-stone-500">
+                  <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">
                     Ingredientes:{" "}
                     {plato.ingredientes.map((ing) => ing.nombre).join(", ")}
                   </p>
                 )}
               </div>
-              <div className="mt-5 flex items-center justify-end border-t border-stone-100 pt-4">
-                <span className="text-lg font-bold tabular-nums text-espresso">
+              <div className="mt-5 flex items-center justify-end border-t border-stone-100 pt-4 dark:border-stone-800">
+                <span className="text-lg font-bold tabular-nums text-espresso dark:text-stone-100">
                   {formatCLP(plato.precio)}
                 </span>
               </div>

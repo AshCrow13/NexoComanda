@@ -15,7 +15,7 @@ Full-stack application for daily restaurant operations: combines an **interactiv
 - **Public Menu (`/menu`):** filtering by category (`entrada`, `plato_principal`, `ensalada`, `postre`, `bebida`), real-time search, availability, and ingredients.
 - **JWT Authentication & RBAC (`/login`):** `HS256` JWT issued in `HttpOnly` cookie and `Authorization: Bearer` header, plus **1-click demo access** to test all 4 system roles.
 - **Operational Dashboard (`/dashboard`):** real-time metrics (active orders, table occupancy, sales by category, top 5 most-ordered dishes, low-stock alerts, today's shifts, and CSV export).
-- **Kitchen Display System / KDS (`/cocina`):** FIFO Kanban board for kitchen staff with elapsed timers, visual urgency indicators, auto-refresh, and dark mode.
+- **Kitchen Display System / KDS (`/cocina`):** FIFO Kanban board for kitchen staff with elapsed timers, visual urgency indicators, auto-refresh, and **global dark mode** accessible from the navigation bar.
 - **Multi-Dish Orders (`/pedidos`):** order builder with server-side totals, **automatic recipe-based ingredient stock deduction** (and restoration on cancellation), and status workflow (`pendiente` → `en_preparacion` → `listo` → `entregado` / `cancelado`).
 - **Floor Control (`/mesas`):** visual table board with seating capacity and quick status toggle (`disponible`, `ocupada`, `reservada`).
 - **Recipes & Menu Management (`/gestion-menu`):** dish CRUD with atomic ingredient and quantity assignment.

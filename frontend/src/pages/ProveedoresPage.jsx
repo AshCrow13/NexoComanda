@@ -137,7 +137,7 @@ export default function ProveedoresPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600">
+            <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-stone-800/70 dark:text-stone-300">
               <tr>
                 <th className="px-4 py-3">Nombre</th>
                 <th className="px-4 py-3">Contacto</th>
@@ -146,23 +146,23 @@ export default function ProveedoresPage() {
                 {isAdmin && <th className="px-4 py-3 text-right">Acciones</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
               {filteredProveedores.length === 0 ? (
                 <tr>
                   <td
                     colSpan={isAdmin ? 5 : 4}
-                    className="px-4 py-8 text-center text-sm text-stone-500"
+                    className="px-4 py-8 text-center text-sm text-stone-500 dark:text-stone-400"
                   >
                     No se encontraron proveedores que coincidan con la búsqueda.
                   </td>
                 </tr>
               ) : (
                 filteredProveedores.map((prov) => (
-                <tr key={prov.proveedorID} className="hover:bg-cream/60">
-                  <td className="px-4 py-3 font-medium text-espresso">{prov.nombre}</td>
-                  <td className="px-4 py-3 text-stone-600">{prov.contacto || "—"}</td>
-                  <td className="px-4 py-3 text-stone-600">{prov.email || "—"}</td>
-                  <td className="px-4 py-3 text-stone-600">{prov.direccion || "—"}</td>
+                <tr key={prov.proveedorID} className="hover:bg-cream/60 dark:hover:bg-stone-800/50">
+                  <td className="px-4 py-3 font-medium text-espresso dark:text-stone-100">{prov.nombre}</td>
+                  <td className="px-4 py-3 text-stone-600 dark:text-stone-400">{prov.contacto || "—"}</td>
+                  <td className="px-4 py-3 text-stone-600 dark:text-stone-400">{prov.email || "—"}</td>
+                  <td className="px-4 py-3 text-stone-600 dark:text-stone-400">{prov.direccion || "—"}</td>
                   {isAdmin && (
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-1">
@@ -200,7 +200,7 @@ export default function ProveedoresPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Nombre</label>
             <input
               type="text"
               required
@@ -210,7 +210,7 @@ export default function ProveedoresPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Teléfono / Contacto</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Teléfono / Contacto</label>
             <input
               type="text"
               value={form.contacto}
@@ -219,7 +219,7 @@ export default function ProveedoresPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Correo</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Correo</label>
             <input
               type="email"
               value={form.email}
@@ -228,7 +228,7 @@ export default function ProveedoresPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Dirección</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Dirección</label>
             <input
               type="text"
               required

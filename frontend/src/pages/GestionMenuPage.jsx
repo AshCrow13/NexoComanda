@@ -177,7 +177,7 @@ export default function GestionMenuPage() {
             className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
               categoriaFiltro === "todas"
                 ? "bg-brand-600 text-white shadow-sm"
-                : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
             }`}
           >
             Todas
@@ -190,7 +190,7 @@ export default function GestionMenuPage() {
               className={`rounded-full px-3.5 py-1 text-xs font-medium transition ${
                 categoriaFiltro === key
                   ? "bg-brand-600 text-white shadow-sm"
-                  : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
+                  : "border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:bg-stone-800"
               }`}
             >
               {label}
@@ -212,7 +212,7 @@ export default function GestionMenuPage() {
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600">
+            <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase tracking-wider text-stone-600 dark:border-stone-800 dark:bg-stone-800/70 dark:text-stone-300">
               <tr>
                 <th className="px-4 py-3">Plato</th>
                 <th className="px-4 py-3">Categoría</th>
@@ -222,19 +222,19 @@ export default function GestionMenuPage() {
                 <th className="px-4 py-3 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
               {filteredPlatos.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-stone-500">
+                  <td colSpan={6} className="px-4 py-8 text-center text-sm text-stone-500 dark:text-stone-400">
                     No se encontraron platos con ese criterio.
                   </td>
                 </tr>
               ) : (
                 filteredPlatos.map((plato) => (
-                <tr key={plato.platoID} className="hover:bg-cream/60">
+                <tr key={plato.platoID} className="hover:bg-cream/60 dark:hover:bg-stone-800/50">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-espresso">{plato.nombre}</p>
-                    <p className="max-w-xs truncate text-xs text-stone-500">
+                    <p className="font-medium text-espresso dark:text-stone-100">{plato.nombre}</p>
+                    <p className="max-w-xs truncate text-xs text-stone-500 dark:text-stone-400">
                       {plato.descripcion}
                     </p>
                   </td>
@@ -243,7 +243,7 @@ export default function GestionMenuPage() {
                       {CATEGORIA_LABELS[plato.categoria] || plato.categoria}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 font-semibold text-espresso">
+                  <td className="px-4 py-3 font-semibold text-espresso dark:text-stone-100">
                     {formatCLP(plato.precio)}
                   </td>
                   <td className="px-4 py-3">
@@ -251,7 +251,7 @@ export default function GestionMenuPage() {
                       {plato.disponibilidad ? "Disponible" : "Agotado"}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-xs text-stone-600">
+                  <td className="px-4 py-3 text-xs text-stone-600 dark:text-stone-400">
                     {(plato.ingredientes || []).map((i) => i.nombre).join(", ") || "—"}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -291,7 +291,7 @@ export default function GestionMenuPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Nombre</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Nombre</label>
               <input
                 type="text"
                 required
@@ -301,7 +301,7 @@ export default function GestionMenuPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Categoría</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Categoría</label>
               <select
                 value={form.categoria}
                 onChange={(e) => setForm({ ...form, categoria: e.target.value })}
@@ -317,7 +317,7 @@ export default function GestionMenuPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-stone-700">Descripción</label>
+            <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Descripción</label>
             <textarea
               rows={2}
               value={form.descripcion}
@@ -328,7 +328,7 @@ export default function GestionMenuPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">Precio (CLP)</label>
+              <label className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">Precio (CLP)</label>
               <input
                 type="number"
                 min={100}
@@ -339,7 +339,7 @@ export default function GestionMenuPage() {
               />
             </div>
             <div className="flex items-end pb-2">
-              <label className="flex items-center gap-2 text-sm font-medium text-stone-700">
+              <label className="flex items-center gap-2 text-sm font-medium text-stone-700 dark:text-stone-300">
                 <input
                   type="checkbox"
                   checked={form.disponibilidad}
@@ -352,17 +352,17 @@ export default function GestionMenuPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-stone-700">
+            <label className="mb-2 block text-sm font-medium text-stone-700 dark:text-stone-300">
               Ingredientes de la receta
             </label>
-            <div className="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-stone-200 p-3">
+            <div className="max-h-48 space-y-2 overflow-y-auto rounded-lg border border-stone-200 p-3 dark:border-stone-800">
               {ingredientes.map((ing) => {
                 const selected = form.ingredientes.find(
                   (i) => i.ingredienteID === ing.ingredienteID
                 );
                 return (
                   <div key={ing.ingredienteID} className="flex items-center justify-between gap-2">
-                    <label className="flex items-center gap-2 text-sm text-stone-700">
+                    <label className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300">
                       <input
                         type="checkbox"
                         checked={Boolean(selected)}
